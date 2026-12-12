@@ -1,0 +1,9 @@
+{
+  "name": "PDF Studio Pro Web",
+  "short_name": "PDF Studio",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1c2945",
+  "theme_color": "#1c2945"
+}
