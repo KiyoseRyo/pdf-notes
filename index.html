@@ -646,6 +646,13 @@
       pointer-events: none;
     }
 
+    .pdf-hd-canvas {
+      position: absolute;
+      pointer-events: none;
+      z-index: 5;
+      display: none;
+    }
+
     .text-layer {
       position: absolute;
       inset: 0;
@@ -673,14 +680,18 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 15;
+      z-index: 26;
     }
     .pdf-highlight-box {
       position: absolute;
       background: rgba(255, 214, 10, 0.36);
       border-bottom: 1.5px solid rgba(255, 179, 0, 0.75);
-      pointer-events: auto;
+      pointer-events: none;
       cursor: pointer;
+    }
+    body.mode-text .pdf-highlight-box,
+    .pdf-highlight-box.has-comment {
+      pointer-events: auto;
     }
     .pdf-comment-pin {
       position: absolute;
@@ -1122,20 +1133,6 @@
       </button>
       <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden />
 
-      <button class="pill-btn" id="btn-split-mode" title="2画面分割モード切替">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="16" rx="2"></rect>
-          <line x1="12" y1="4" x2="12" y2="20"></line>
-        </svg>
-        <span>2画面</span>
-      </button>
-
-      <div class="meta-capsule" id="page-indicator">0 / 0</div>
-
-      <button class="pill-btn" id="btn-jp-mode" title="日本語補完モード切替">
-        <span>あ:自動</span>
-      </button>
-
       <button class="icon-btn" id="btn-export" title="注釈付きPDFを書き出し" aria-label="注釈付きPDFを書き出し">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path>
@@ -1145,7 +1142,7 @@
       </button>
     </div>
 
-    <!-- Row 2: Drawing Toolbar (Icon-only Tool Capsule, No Finger Draw Toggle) -->
+    <!-- Row 2: Drawing Toolbar (Icon-only Tool Capsule + Moved Controls) -->
     <div class="header-row-2">
       <div class="tb-group">
         <button class="icon-btn" id="btn-undo" title="取り消す (2本指タップ)" aria-label="取り消す" disabled>
@@ -1212,7 +1209,21 @@
         </div>
       </div>
 
-      <div style="width:68px;flex-shrink:0;" aria-hidden="true"></div>
+      <div class="tb-group">
+        <button class="pill-btn" id="btn-split-mode" title="2画面分割モード切替">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+          </svg>
+          <span>2画面</span>
+        </button>
+
+        <div class="meta-capsule" id="page-indicator">0 / 0</div>
+
+        <button class="pill-btn" id="btn-jp-mode" title="日本語補完モード切替">
+          <span>あ:自動</span>
+        </button>
+      </div>
     </div>
   </header>
 
@@ -1339,12 +1350,12 @@
   const MODEL_REF_WIDTH = 800;
 
   // Memory caps for iPad Safari stability & Retina crispness
-  const MAX_PDF_BITMAP_DIM = 2200;
+  const MAX_PDF_BITMAP_DIM = 1800;
+  const MAX_HD_TILE_DIM = 2200;
   const MAX_INK_BITMAP_DIM = 2048;
   const OFFSCREEN_RELEASE_MULT = 2.2;
   const MIN_ZOOM = 0.5;
-  const MAX_ZOOM = 3.5;
-
+  const MAX_ZOOM = 4.5;
   const CJK_REGEX = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF01-\uFF60\uFF65-\uFF9F\u2F00-\u2FDF]/;
   const SMALL_PUNCT_REGEX = /[\u3001\u3002\u300C-\u300F\u30FB\uFF0C\uFF0E\uFF61-\uFF65]/;
   const MINCHO_STACK = '"Hiragino Mincho ProN", "YuMincho", "Yu Mincho", "MS PMincho", serif';
@@ -2033,20 +2044,61 @@
       const vp = pg.getViewport({ scale: 1 });
       const highlights = [];
       try {
-        const annots = await pg.getAnnotations();
+        const annots = await pg.getAnnotations({ intent: 'display' });
+        const popupByParent = new Map();
         for (const a of annots) {
-          if (a.subtype === 'Text' && a.contents && a.rect) {
+          if (a.subtype === 'Popup') {
+            const pid = a.parentId || a.inReplyTo;
+            const txt = (a.contentsObj && a.contentsObj.str) || a.contents || (a.richText && a.richText.str) || '';
+            if (pid && txt) popupByParent.set(pid, txt);
+          }
+        }
+
+        const supported = new Set([
+          'Highlight', 'Underline', 'StrikeOut', 'Squiggly',
+          'Text', 'FreeText', 'Square', 'Circle', 'Stamp',
+        ]);
+
+        for (const a of annots) {
+          if (!supported.has(a.subtype)) continue;
+          const rawComment = (a.contentsObj && a.contentsObj.str) || a.contents || (a.richText && a.richText.str) || popupByParent.get(a.id) || '';
+          const author = (a.titleObj && a.titleObj.str) || a.title || '';
+
+          const rects = [];
+          if (Array.isArray(a.quadPoints) && a.quadPoints.length >= 8) {
+            for (let q = 0; q + 7 < a.quadPoints.length; q += 8) {
+              const xs = [a.quadPoints[q], a.quadPoints[q + 2], a.quadPoints[q + 4], a.quadPoints[q + 6]];
+              const ys = [a.quadPoints[q + 1], a.quadPoints[q + 3], a.quadPoints[q + 5], a.quadPoints[q + 7]];
+              const x1 = Math.min(...xs);
+              const x2 = Math.max(...xs);
+              const y1 = Math.min(...ys);
+              const y2 = Math.max(...ys);
+              rects.push({
+                x: clamp(x1 / vp.width, 0, 1),
+                y: clamp(1 - y2 / vp.height, 0, 1),
+                w: clamp((x2 - x1) / vp.width, 0.015, 1),
+                h: clamp((y2 - y1) / vp.height, 0.015, 1),
+              });
+            }
+          } else if (Array.isArray(a.rect) && a.rect.length === 4) {
             const [x1, y1, x2, y2] = a.rect;
+            rects.push({
+              x: clamp(Math.min(x1, x2) / vp.width, 0, 1),
+              y: clamp(1 - Math.max(y1, y2) / vp.height, 0, 1),
+              w: clamp(Math.abs(x2 - x1) / vp.width, 0.02, 1),
+              h: clamp(Math.abs(y2 - y1) / vp.height, 0.02, 1),
+            });
+          }
+
+          if (rects.length > 0 && (rawComment || a.subtype === 'Highlight' || a.subtype === 'Text' || a.subtype === 'FreeText')) {
             highlights.push({
               id: uid('hl'),
               text: '',
-              comment: a.contents,
-              rects: [{
-                x: clamp(x1 / vp.width, 0, 1),
-                y: clamp(1 - y2 / vp.height, 0, 1),
-                w: clamp((x2 - x1) / vp.width, 0.02, 1),
-                h: clamp((y2 - y1) / vp.height, 0.02, 1),
-              }],
+              comment: rawComment,
+              author,
+              subtype: a.subtype,
+              isNative: true,
+              rects,
             });
           }
         }
@@ -2165,6 +2217,9 @@
       const pdfCanvas = document.createElement('canvas');
       pdfCanvas.className = 'pdf-canvas';
 
+      const hdCanvas = document.createElement('canvas');
+      hdCanvas.className = 'pdf-hd-canvas';
+
       const textLayer = document.createElement('div');
       textLayer.className = 'text-layer';
 
@@ -2177,7 +2232,7 @@
       const liveCanvas = document.createElement('canvas');
       liveCanvas.className = 'live-canvas';
 
-      container.append(pdfCanvas, textLayer, annotLayer, inkCanvas, liveCanvas);
+      container.append(pdfCanvas, hdCanvas, textLayer, annotLayer, inkCanvas, liveCanvas);
       pane.stageEl.appendChild(container);
 
       const pv = {
@@ -2186,6 +2241,7 @@
         pageModel,
         container,
         pdfCanvas,
+        hdCanvas,
         textLayer,
         annotLayer,
         inkCanvas,
@@ -2194,8 +2250,11 @@
         cssH,
         renderedKey: '',
         renderTask: null,
+        hdKey: '',
+        hdRenderTask: null,
       };
       pane.pageViews.push(pv);
+      renderPageViewAnnotations(pv);
       setupPageViewInteraction(pv);
     });
 
@@ -2211,7 +2270,121 @@
     if (immediate) {
       renderVisiblePages(pane);
     } else {
-      pane.renderTimer = setTimeout(() => renderVisiblePages(pane), 80);
+      pane.renderTimer = setTimeout(() => renderVisiblePages(pane), 120);
+    }
+  }
+
+  function clearPageHdOverlay(pv) {
+    if (pv.hdRenderTask) {
+      try { pv.hdRenderTask.cancel(); } catch (_) {}
+      pv.hdRenderTask = null;
+    }
+    if (pv.hdCanvas.width > 0 || pv.hdCanvas.height > 0) {
+      pv.hdCanvas.width = 0;
+      pv.hdCanvas.height = 0;
+    }
+    pv.hdCanvas.style.display = 'none';
+    pv.hdKey = '';
+  }
+
+  async function renderPageHdOverlay(pv) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const neededW = pv.cssW * dpr;
+
+    if (!pv.pdfCanvas.width || neededW <= pv.pdfCanvas.width * 1.15) {
+      clearPageHdOverlay(pv);
+      return;
+    }
+
+    const vpRect = pv.pane.viewportEl.getBoundingClientRect();
+    const pgRect = pv.container.getBoundingClientRect();
+    const margin = 120;
+
+    const interLeft = Math.max(pgRect.left, vpRect.left - margin);
+    const interTop = Math.max(pgRect.top, vpRect.top - margin);
+    const interRight = Math.min(pgRect.right, vpRect.right + margin);
+    const interBottom = Math.min(pgRect.bottom, vpRect.bottom + margin);
+
+    if (interRight <= interLeft + 4 || interBottom <= interTop + 4) {
+      clearPageHdOverlay(pv);
+      return;
+    }
+
+    const cropCssX = Math.max(0, Math.floor(interLeft - pgRect.left));
+    const cropCssY = Math.max(0, Math.floor(interTop - pgRect.top));
+    const cropCssW = Math.min(pv.cssW - cropCssX, Math.ceil(interRight - interLeft));
+    const cropCssH = Math.min(pv.cssH - cropCssY, Math.ceil(interBottom - interTop));
+    if (cropCssW < 4 || cropCssH < 4) {
+      clearPageHdOverlay(pv);
+      return;
+    }
+
+    let effDpr = dpr;
+    let tileW = Math.floor(cropCssW * effDpr);
+    let tileH = Math.floor(cropCssH * effDpr);
+    if (tileW > MAX_HD_TILE_DIM || tileH > MAX_HD_TILE_DIM) {
+      const ratio = MAX_HD_TILE_DIM / Math.max(tileW, tileH);
+      effDpr *= ratio;
+      tileW = Math.max(1, Math.floor(cropCssW * effDpr));
+      tileH = Math.max(1, Math.floor(cropCssH * effDpr));
+    }
+
+    const hdKey = `${pv.cssW}_${cropCssX}_${cropCssY}_${tileW}x${tileH}_${prefs.jpMode}`;
+    if (pv.hdKey === hdKey) return;
+
+    if (pv.hdRenderTask) {
+      try { pv.hdRenderTask.cancel(); } catch (_) {}
+      pv.hdRenderTask = null;
+    }
+
+    try {
+      const pdfPage = await pv.doc.pdfProxy.getPage(pv.pageModel.pageNumber);
+      const fullScale = (pv.cssW * effDpr) / pv.pageModel.baseWidth;
+      const fullVp = pdfPage.getViewport({ scale: fullScale });
+      const cropPxX = cropCssX * effDpr;
+      const cropPxY = cropCssY * effDpr;
+
+      pv.hdCanvas.width = tileW;
+      pv.hdCanvas.height = tileH;
+      pv.hdCanvas.style.left = `${cropCssX}px`;
+      pv.hdCanvas.style.top = `${cropCssY}px`;
+      pv.hdCanvas.style.width = `${cropCssW}px`;
+      pv.hdCanvas.style.height = `${cropCssH}px`;
+      pv.hdCanvas.style.display = 'block';
+
+      const ctx = pv.hdCanvas.getContext('2d', { willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, tileW, tileH);
+
+      const task = pdfPage.render({
+        canvasContext: ctx,
+        viewport: fullVp,
+        transform: [1, 0, 0, 1, -cropPxX, -cropPxY],
+      });
+      pv.hdRenderTask = task;
+      await task.promise;
+      pv.hdRenderTask = null;
+
+      if (prefs.jpMode !== 'standard') {
+        const tc = await pdfPage.getTextContent({ includeMarkedContent: false });
+        const shiftedVp = {
+          scale: fullVp.scale,
+          transform: [
+            fullVp.transform[0],
+            fullVp.transform[1],
+            fullVp.transform[2],
+            fullVp.transform[3],
+            fullVp.transform[4] - cropPxX,
+            fullVp.transform[5] - cropPxY,
+          ],
+        };
+        recoverMissingCjkGlyphs(ctx, pv.hdCanvas, shiftedVp, tc, prefs.jpMode, pdfPage);
+      }
+      pv.hdKey = hdKey;
+    } catch (err) {
+      if (err && err.name !== 'RenderingCancelledException') {
+        pv.hdRenderTask = null;
+      }
     }
   }
 
@@ -2243,9 +2416,12 @@
         pv.pdfCanvas.height = 0;
         pv.textLayer.innerHTML = '';
         pv.renderedKey = '';
+        clearPageHdOverlay(pv);
       } else if (isNear) {
         ensureCanvasSized(pv);
-        renderPagePdfLayer(pv);
+        renderPagePdfLayer(pv).then(() => {
+          renderPageHdOverlay(pv);
+        });
       }
     }
 
@@ -2388,6 +2564,7 @@
       pv.cssH = cssH;
       pv.container.style.width = `${cssW}px`;
       pv.container.style.height = `${cssH}px`;
+      clearPageHdOverlay(pv);
       renderPageViewAnnotations(pv);
 
       if (pv.inkCanvas.width > 0 && pv.inkCanvas.height > 0) {
@@ -3357,19 +3534,45 @@
     layer.innerHTML = '';
 
     for (const hl of pv.pageModel.highlights) {
+      const hasComment = Boolean(hl.comment && hl.comment.trim());
       for (const r of hl.rects) {
         const box = document.createElement('div');
-        box.className = 'pdf-highlight-box';
+        box.className = `pdf-highlight-box${hasComment ? ' has-comment' : ''}`;
         box.style.left = `${r.x * 100}%`;
         box.style.top = `${r.y * 100}%`;
         box.style.width = `${r.w * 100}%`;
         box.style.height = `${r.h * 100}%`;
         box.title = hl.comment || hl.text || 'ハイライト';
+        box.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
+          e.stopPropagation();
+        });
         box.addEventListener('click', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
           e.stopPropagation();
           openEditCommentPopover(pv, hl, e.clientX, e.clientY);
         });
         layer.appendChild(box);
+      }
+
+      if ((hasComment || hl.subtype === 'Text' || hl.subtype === 'FreeText') && hl.rects.length > 0) {
+        const first = hl.rects[0];
+        const pin = document.createElement('div');
+        pin.className = 'pdf-comment-pin';
+        pin.textContent = '💬';
+        pin.style.left = `${Math.min(98, (first.x + first.w) * 100)}%`;
+        pin.style.top = `${Math.max(2, first.y * 100)}%`;
+        pin.title = hl.comment || 'コメントを表示';
+        pin.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
+          e.stopPropagation();
+        });
+        pin.addEventListener('click', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
+          e.stopPropagation();
+          openEditCommentPopover(pv, hl, e.clientX, e.clientY);
+        });
+        layer.appendChild(pin);
       }
     }
   }
@@ -3384,7 +3587,8 @@
     state.editingComment = { pv, hl };
     state.pendingTextSelection = null;
     const pop = document.getElementById('comment-popover');
-    document.getElementById('cp-title').textContent = '注釈・コメント編集';
+    const meta = [hl.author, hl.subtype, `P.${pv.pageModel.pageNumber}`].filter(Boolean).join(' · ');
+    document.getElementById('cp-title').textContent = meta ? `コメント (${meta})` : '注釈・コメント編集';
     document.getElementById('cp-view').style.display = 'none';
     document.getElementById('cp-edit').style.display = 'block';
     document.getElementById('cp-highlight-only').style.display = 'none';
@@ -3770,6 +3974,8 @@
               pv.container.classList.remove('flash-highlight');
               void pv.container.offsetWidth;
               pv.container.classList.add('flash-highlight');
+              const rect = pane.viewportEl.getBoundingClientRect();
+              openEditCommentPopover(pv, hl, rect.left + rect.width * 0.5, rect.top + 120);
             }
           });
           annotsEl.appendChild(it);
@@ -4104,7 +4310,10 @@
       prefs.jpMode = order[(order.indexOf(prefs.jpMode) + 1) % order.length];
       document.getElementById('btn-jp-mode').querySelector('span').textContent = labels[prefs.jpMode];
       panes.forEach((p) => {
-        p.pageViews.forEach((pv) => { pv.renderedKey = ''; });
+        p.pageViews.forEach((pv) => {
+          pv.renderedKey = '';
+          clearPageHdOverlay(pv);
+        });
         scheduleVisiblePagesRender(p, true);
       });
       showToast(`表示モード: ${names[prefs.jpMode]}`);
@@ -4173,6 +4382,28 @@
       updateStrokePreview(val, presetTool);
       syncToolbarUI();
     });
+
+    // Auto-dismiss stroke popover & comment popover when touching anywhere outside (including PDF pages)
+    const handleOutsideDismiss = (e) => {
+      const target = e.target;
+      if (!target || typeof target.closest !== 'function') return;
+
+      const strokePop = document.getElementById('stroke-popover');
+      if (strokePop.classList.contains('open')) {
+        if (!target.closest('#stroke-popover') && !target.closest('.preset-slot')) {
+          closeStrokePopover();
+        }
+      }
+
+      const commentPop = document.getElementById('comment-popover');
+      if (commentPop.classList.contains('open')) {
+        if (!target.closest('#comment-popover') && !target.closest('.pdf-comment-pin') && !target.closest('.pdf-highlight-box')) {
+          closeCommentPopover();
+        }
+      }
+    };
+    window.addEventListener('touchstart', handleOutsideDismiss, { capture: true, passive: true });
+    window.addEventListener('pointerdown', handleOutsideDismiss, { capture: true, passive: true });
 
     // Comment Popover actions
     document.getElementById('cp-close').addEventListener('click', closeCommentPopover);
