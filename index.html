@@ -14,12 +14,16 @@
     :root {
       --row1-height: 44px;
       --row2-height: 46px;
-      --bar-bg: rgba(246, 247, 250, 0.92);
+      --bar-bg: rgba(246, 247, 250, 0.94);
       --bar-border: rgba(60, 60, 67, 0.16);
       --capsule-bg: rgba(118, 118, 128, 0.12);
       --accent: #007aff;
       --accent-soft: rgba(0, 122, 255, 0.12);
       --danger: #ff3b30;
+      --status-open: #ff9500;
+      --status-review: #007aff;
+      --status-resolved: #34c759;
+      --status-rejected: #8e8e93;
       --text-primary: #1c1c1e;
       --text-secondary: #636366;
       --canvas-bg: #e5e5ea;
@@ -58,7 +62,7 @@
       overflow: hidden;
     }
 
-    /* ================= 2-Row Fixed Top Header ================= */
+    /* ================= 1. 2-Row Fixed Non-Zooming Top Header ================= */
     #top-header {
       flex-shrink: 0;
       z-index: 220;
@@ -93,7 +97,7 @@
 
     .pdf-tab {
       flex-shrink: 0;
-      max-width: 180px;
+      max-width: 190px;
       height: 30px;
       padding: 0 8px 0 10px;
       border-radius: 8px;
@@ -119,8 +123,8 @@
       white-space: nowrap;
     }
     .pdf-tab-close {
-      width: 16px;
-      height: 16px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
       border: none;
       background: transparent;
@@ -152,10 +156,7 @@
       gap: 8px;
       flex-shrink: 0;
     }
-
-    .tb-center-group {
-      margin: 0 auto;
-    }
+    .tb-center-group { margin: 0 auto; }
 
     .icon-btn {
       width: 32px;
@@ -176,10 +177,6 @@
       color: #aeaeb2;
       opacity: 0.5;
       pointer-events: none;
-    }
-    .icon-btn.active {
-      background: var(--accent);
-      color: #ffffff;
     }
 
     .pill-btn {
@@ -225,11 +222,10 @@
     .meta-capsule {
       display: inline-flex;
       align-items: center;
-      gap: 2px;
       height: 30px;
-      padding: 0 8px;
+      padding: 0 9px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       border: 0.5px solid rgba(60, 60, 67, 0.12);
       font-size: 11.5px;
       font-weight: 600;
@@ -276,7 +272,7 @@
       gap: 5px;
       padding: 0 7px;
       height: 34px;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.8);
       border: 0.5px solid rgba(60, 60, 67, 0.12);
       border-radius: 10px;
     }
@@ -331,6 +327,7 @@
       flex-shrink: 0;
     }
 
+    /* ================= Popovers & Toast ================= */
     #stroke-popover {
       position: fixed;
       top: calc(var(--safe-top) + var(--row1-height) + var(--row2-height) + 6px);
@@ -368,8 +365,8 @@
       top: calc(var(--safe-top) + var(--row1-height) + var(--row2-height) + 12px);
       left: 50%;
       transform: translate(-50%, -10px);
-      z-index: 320;
-      background: rgba(28, 28, 30, 0.86);
+      z-index: 380;
+      background: rgba(28, 28, 30, 0.88);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       color: #ffffff;
@@ -388,7 +385,22 @@
       transform: translate(-50%, 0);
     }
 
-    /* ================= Workspace & Split View ================= */
+    /* Lightweight Red-Circle Eraser Reticle (No box-shadow, GPU translate3d only) */
+    #eraser-reticle {
+      position: fixed;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      border: 2px solid #ff3b30;
+      background: rgba(255, 59, 48, 0.14);
+      pointer-events: none;
+      z-index: 280;
+      display: none;
+      will-change: transform;
+      contain: strict;
+    }
+
+    /* ================= Workspace & Sidebar ================= */
     #workspace {
       flex: 1;
       display: flex;
@@ -398,7 +410,7 @@
     }
 
     #sidebar {
-      width: 240px;
+      width: 256px;
       flex-shrink: 0;
       background: rgba(248, 249, 251, 0.96);
       border-right: 0.5px solid var(--bar-border);
@@ -408,7 +420,7 @@
       transition: margin-left 0.22s ease;
       touch-action: pan-y;
     }
-    #sidebar.collapsed { margin-left: -240px; }
+    #sidebar.collapsed { margin-left: -256px; }
 
     .sidebar-tabs {
       display: flex;
@@ -479,10 +491,7 @@
       flex-shrink: 0;
       border: 0.5px solid rgba(0, 0, 0, 0.1);
     }
-    .sb-doc-meta {
-      flex: 1;
-      min-width: 0;
-    }
+    .sb-doc-meta { flex: 1; min-width: 0; }
     .sb-doc-name {
       font-size: 12px;
       font-weight: 700;
@@ -497,6 +506,30 @@
       margin-top: 2px;
     }
 
+    /* Status Filter Chips in Sidebar */
+    .annot-filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+    .filter-chip {
+      height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 0.5px solid rgba(60, 60, 67, 0.18);
+      background: #ffffff;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-chip.active {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
     .annot-item {
       background: #ffffff;
       border-radius: 9px;
@@ -509,18 +542,39 @@
     .annot-item-head {
       display: flex;
       justify-content: space-between;
-      font-size: 11px;
+      align-items: center;
+      font-size: 10.5px;
       font-weight: 700;
-      color: var(--accent);
-      margin-bottom: 3px;
+      margin-bottom: 4px;
+      gap: 6px;
     }
+    .status-tag {
+      padding: 1.5px 6px;
+      border-radius: 999px;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .status-tag.open { background: var(--status-open); }
+    .status-tag.review { background: var(--status-review); }
+    .status-tag.resolved { background: var(--status-resolved); }
+    .status-tag.rejected { background: var(--status-rejected); }
+
     .annot-item-text {
       font-size: 12px;
       color: var(--text-primary);
       line-height: 1.4;
       word-break: break-word;
     }
+    .annot-item-foot {
+      margin-top: 5px;
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      display: flex;
+      justify-content: space-between;
+    }
 
+    /* ================= Split View & Panes ================= */
     #panes-container {
       flex: 1;
       display: flex;
@@ -607,7 +661,7 @@
       background: #8e8e93;
     }
 
-    /* ================= PDF Viewport & Pages ================= */
+    /* ================= PDF Viewport & Page Layers ================= */
     .pdf-viewport {
       flex: 1;
       position: relative;
@@ -659,6 +713,7 @@
       overflow: hidden;
       line-height: 1;
       pointer-events: none;
+      z-index: 10;
     }
     body.mode-text .text-layer {
       pointer-events: auto;
@@ -674,42 +729,6 @@
     .text-layer ::selection {
       background: rgba(0, 122, 255, 0.35);
       color: transparent;
-    }
-
-    .annot-layer {
-      position: absolute;
-      inset: 0;
-      pointer-events: none;
-      z-index: 26;
-    }
-    .pdf-highlight-box {
-      position: absolute;
-      background: rgba(255, 214, 10, 0.36);
-      border-bottom: 1.5px solid rgba(255, 179, 0, 0.75);
-      pointer-events: none;
-      cursor: pointer;
-    }
-    body.mode-text .pdf-highlight-box,
-    .pdf-highlight-box.has-comment {
-      pointer-events: auto;
-    }
-    .pdf-comment-pin {
-      position: absolute;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: #ff9f0a;
-      color: #ffffff;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
-      border: 1.5px solid #ffffff;
-      pointer-events: auto;
-      cursor: pointer;
-      transform: translate(-50%, -50%);
-      z-index: 18;
     }
 
     /* Two-Layer Ink Canvases */
@@ -734,7 +753,60 @@
     body.mode-text .live-canvas { pointer-events: none; }
     body.mode-lasso .live-canvas { touch-action: none; }
 
-    /* ================= SwiftUI / GoodNotes Lasso Overlay ================= */
+    /* Topmost Annotation Layer (z-index: 26) */
+    .annot-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 26;
+    }
+    .pdf-highlight-box {
+      position: absolute;
+      background: rgba(255, 214, 10, 0.36);
+      border-bottom: 1.5px solid rgba(255, 179, 0, 0.75);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .pdf-highlight-box.status-review {
+      background: rgba(0, 122, 255, 0.22);
+      border-bottom-color: rgba(0, 122, 255, 0.7);
+    }
+    .pdf-highlight-box.status-resolved {
+      background: rgba(52, 199, 89, 0.24);
+      border-bottom-color: rgba(52, 199, 89, 0.7);
+    }
+    .pdf-highlight-box.status-rejected {
+      background: rgba(142, 142, 147, 0.22);
+      border-bottom-color: rgba(142, 142, 147, 0.65);
+    }
+
+    .pdf-comment-pin {
+      position: absolute;
+      min-width: 24px;
+      height: 24px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--status-open);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      border: 1.5px solid #ffffff;
+      pointer-events: auto;
+      cursor: pointer;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+    }
+    .pdf-comment-pin.status-open { background: var(--status-open); }
+    .pdf-comment-pin.status-review { background: var(--status-review); }
+    .pdf-comment-pin.status-resolved { background: var(--status-resolved); }
+    .pdf-comment-pin.status-rejected { background: var(--status-rejected); }
+
+    /* ================= GoodNotes / SwiftUI Lasso Overlay ================= */
     @keyframes lassoMarch {
       from { stroke-dashoffset: 0; }
       to { stroke-dashoffset: -22; }
@@ -796,7 +868,7 @@
     .lasso-corner-handle::after {
       content: "";
       position: absolute;
-      inset: -8px;
+      inset: -10px;
       border-radius: 50%;
     }
     .lasso-corner-handle[data-corner="nw"],
@@ -874,20 +946,100 @@
       cursor: move;
     }
 
-    /* ================= Ultra-Lightweight Red-Circle Eraser Reticle ================= */
-    #eraser-reticle {
+    /* ================= Comment Thread & Status Popover ================= */
+    #comment-popover {
       position: fixed;
-      top: 0;
-      left: 0;
-      border-radius: 50%;
-      border: 2px solid #ff3b30;
-      background: rgba(255, 59, 48, 0.14);
-      pointer-events: none;
-      z-index: 280;
+      z-index: 360;
+      width: 310px;
+      max-height: 440px;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 0.5px solid rgba(60, 60, 67, 0.2);
+      border-radius: 16px;
+      padding: 12px;
+      box-shadow: var(--shadow-md);
       display: none;
-      will-change: transform;
-      contain: strict;
+      flex-direction: column;
+      gap: 8px;
+      touch-action: manipulation;
     }
+    #comment-popover.open { display: flex; }
+
+    .cp-status-pills {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+    .cp-status-btn {
+      flex: 1;
+      height: 26px;
+      border-radius: 999px;
+      border: 1px solid rgba(60, 60, 67, 0.18);
+      background: #f2f2f7;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 6px;
+      white-space: nowrap;
+    }
+    .cp-status-btn.active[data-st="open"] { background: var(--status-open); color: #fff; border-color: var(--status-open); }
+    .cp-status-btn.active[data-st="review"] { background: var(--status-review); color: #fff; border-color: var(--status-review); }
+    .cp-status-btn.active[data-st="resolved"] { background: var(--status-resolved); color: #fff; border-color: var(--status-resolved); }
+    .cp-status-btn.active[data-st="rejected"] { background: var(--status-rejected); color: #fff; border-color: var(--status-rejected); }
+
+    .cp-quote {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      background: #f2f2f7;
+      border-left: 3px solid var(--accent);
+      padding: 6px 8px;
+      border-radius: 6px;
+      max-height: 60px;
+      overflow-y: auto;
+      line-height: 1.4;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .cp-replies-list {
+      max-height: 140px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .cp-reply-bubble {
+      background: #f7f8fa;
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      line-height: 1.4;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .cp-reply-time {
+      font-size: 10px;
+      color: #8e8e93;
+      margin-top: 3px;
+    }
+
+    #comment-popover textarea {
+      width: 100%;
+      height: 62px;
+      border-radius: 9px;
+      border: 1px solid rgba(60, 60, 67, 0.2);
+      padding: 7px 9px;
+      font-size: 12.5px;
+      font-family: inherit;
+      resize: none;
+      user-select: text;
+      -webkit-user-select: text;
+      outline: none;
+    }
+    #comment-popover textarea:focus { border-color: var(--accent); }
 
     /* ================= Open PDFs Overview Modal ================= */
     #pdf-overview-modal {
@@ -968,12 +1120,10 @@
       display: flex;
       flex-direction: column;
       cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
     }
-    .pdf-card:active { transform: scale(0.985); }
     .pdf-card.is-active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18), 0 6px 16px rgba(0, 122, 255, 0.12);
+      box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.18);
     }
     .pdf-card-thumb {
       height: 150px;
@@ -997,7 +1147,6 @@
       left: 7px;
       display: flex;
       gap: 4px;
-      flex-wrap: wrap;
     }
     .pane-status-tag {
       padding: 2px 7px;
@@ -1006,7 +1155,6 @@
       font-weight: 700;
       background: var(--accent);
       color: #ffffff;
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
     }
     .pane-status-tag.right { background: #5856d6; }
     .pdf-card-close {
@@ -1025,10 +1173,7 @@
       justify-content: center;
       cursor: pointer;
     }
-    .pdf-card-info {
-      padding: 10px 12px 8px;
-      flex: 1;
-    }
+    .pdf-card-info { padding: 10px 12px 8px; flex: 1; }
     .pdf-card-title {
       font-size: 13px;
       font-weight: 700;
@@ -1063,50 +1208,18 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .pdf-card-actions button:active { background: var(--accent-soft); color: var(--accent); }
-
-    /* Comment Popover */
-    #comment-popover {
-      position: fixed;
-      z-index: 360;
-      width: 270px;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 0.5px solid rgba(60, 60, 67, 0.18);
-      border-radius: 14px;
-      padding: 12px;
-      box-shadow: var(--shadow-md);
-      display: none;
-      touch-action: manipulation;
-    }
-    #comment-popover.open { display: block; }
-    #comment-popover textarea {
-      width: 100%;
-      height: 74px;
-      margin-top: 6px;
-      border-radius: 8px;
-      border: 1px solid rgba(60, 60, 67, 0.2);
-      padding: 8px;
-      font-size: 13px;
-      font-family: inherit;
-      resize: none;
-      user-select: text;
-      -webkit-user-select: text;
-    }
 
     @keyframes flashRing {
-      0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.7); }
+      0% { box-shadow: 0 0 0 0 rgba(0, 122, 255, 0.75); }
       100% { box-shadow: 0 0 0 14px rgba(0, 122, 255, 0); }
     }
-    .flash-highlight { animation: flashRing 0.9s ease-out 2; }
+    .flash-highlight { animation: flashRing 0.85s ease-out 2; }
   </style>
 </head>
 <body>
 <div id="app-shell">
-  <!-- ================= 2-Row Fixed Top Header ================= -->
+  <!-- ================= 2-Row Fixed Non-Zooming Top Header ================= -->
   <header id="top-header">
-    <!-- Row 1: PDF Tabs & Document Bar (No Zoom Display) -->
     <div class="header-row-1">
       <button class="icon-btn" id="btn-sidebar" title="サイドバー切替" aria-label="サイドバー切替">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
@@ -1142,7 +1255,6 @@
       </button>
     </div>
 
-    <!-- Row 2: Drawing Toolbar (Icon-only Tool Capsule + Moved Controls) -->
     <div class="header-row-2">
       <div class="tb-group">
         <button class="icon-btn" id="btn-undo" title="取り消す (2本指タップ)" aria-label="取り消す" disabled>
@@ -1161,14 +1273,14 @@
 
       <div class="tb-group tb-center-group">
         <div class="tool-capsule" role="tablist">
-          <button class="tool-seg" data-tool="text" title="テキスト選択・コメント追加" aria-label="テキスト">
+          <button class="tool-seg" data-tool="text" title="テキスト選択・コメント追加" aria-label="テキスト選択">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <polyline points="4 7 4 4 20 4 20 7"></polyline>
               <line x1="9" y1="20" x2="15" y2="20"></line>
               <line x1="12" y1="4" x2="12" y2="20"></line>
             </svg>
           </button>
-          <button class="tool-seg" data-tool="lasso" title="投げ縄ツール（囲んで移動・拡大縮小・編集）" aria-label="投げ縄">
+          <button class="tool-seg" data-tool="lasso" title="投げ縄ツール（囲んで移動・拡大縮小・編集）" aria-label="投げ縄ツール">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <ellipse cx="13" cy="9.5" rx="7.5" ry="5" transform="rotate(-16 13 9.5)" stroke-dasharray="3.2 2.4"></ellipse>
               <circle cx="8" cy="14.5" r="1.6" fill="currentColor" stroke="none"></circle>
@@ -1227,6 +1339,7 @@
     </div>
   </header>
 
+  <!-- Stroke Width Popover -->
   <div id="stroke-popover">
     <div class="preview-well">
       <div id="stroke-preview-circle"></div>
@@ -1234,29 +1347,39 @@
     <div style="display:flex;flex-direction:column;gap:4px;">
       <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;gap:12px;">
         <span id="popover-title">太さ調整</span>
-        <span id="popover-val">3 pt</span>
+        <span id="popover-val">2 pt</span>
       </div>
-      <input type="range" id="stroke-slider" min="0.5" max="40" step="0.5" value="3" style="width:170px;accent-color:#007aff;" />
+      <input type="range" id="stroke-slider" min="0.5" max="48" step="0.5" value="2" style="width:170px;accent-color:#007aff;" />
     </div>
   </div>
 
   <div id="floating-toast">通知</div>
   <div id="eraser-reticle"></div>
 
+  <!-- Comment Thread & Status Popover -->
   <div id="comment-popover">
     <div style="display:flex;justify-content:space-between;align-items:center;">
-      <strong id="cp-title" style="font-size:13px;">コメント</strong>
+      <strong id="cp-title" style="font-size:13px;">注釈・コメント</strong>
       <button id="cp-close" style="border:none;background:none;font-size:16px;color:#8e8e93;cursor:pointer;">✕</button>
     </div>
-    <div id="cp-view" style="display:none;margin-top:6px;font-size:13px;line-height:1.45;color:#1c1c1e;white-space:pre-wrap;"></div>
-    <div id="cp-edit" style="display:none;">
-      <textarea id="cp-input" placeholder="メモやコメントを入力..."></textarea>
-      <div style="display:flex;justify-content:space-between;gap:6px;margin-top:8px;">
-        <button class="pill-btn" id="cp-delete" style="color:#ff3b30;display:none;">削除</button>
-        <div style="display:flex;gap:6px;margin-left:auto;">
-          <button class="pill-btn" id="cp-highlight-only">ハイライトのみ</button>
-          <button class="pill-btn primary" id="cp-save">保存</button>
-        </div>
+
+    <div class="cp-status-pills" id="cp-status-pills">
+      <button class="cp-status-btn" data-st="open">未対応</button>
+      <button class="cp-status-btn" data-st="review">確認中</button>
+      <button class="cp-status-btn" data-st="resolved">完了</button>
+      <button class="cp-status-btn" data-st="rejected">却下</button>
+    </div>
+
+    <div class="cp-quote" id="cp-quote" style="display:none;"></div>
+    <div class="cp-replies-list" id="cp-replies-list" style="display:none;"></div>
+
+    <textarea id="cp-input" placeholder="コメントや返信を入力..."></textarea>
+
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+      <button class="pill-btn" id="cp-delete" style="color:#ff3b30;display:none;">削除</button>
+      <div style="display:flex;gap:6px;margin-left:auto;">
+        <button class="pill-btn" id="cp-highlight-only" style="display:none;">ハイライトのみ</button>
+        <button class="pill-btn primary" id="cp-save">送信 / 保存</button>
       </div>
     </div>
   </div>
@@ -1347,19 +1470,26 @@
   const CMAP_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/cmaps/`;
   const STD_FONT_URL = `https://cdn.jsdelivr.net/npm/pdfjs-dist@${PDFJS_VER}/standard_fonts/`;
   const WORKER_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_VER}/pdf.worker.min.js`;
-  const MODEL_REF_WIDTH = 800;
 
-  // Memory caps for iPad Safari stability & Retina crispness
   const MAX_PDF_BITMAP_DIM = 1800;
   const MAX_HD_TILE_DIM = 2200;
   const MAX_INK_BITMAP_DIM = 2048;
-  const OFFSCREEN_RELEASE_MULT = 2.2;
+  const OFFSCREEN_RELEASE_MULT = 2.5;
   const MIN_ZOOM = 0.5;
   const MAX_ZOOM = 4.5;
+
+  const STATUS_META = {
+    open: { label: '未対応', color: '#ff9500' },
+    review: { label: '確認中', color: '#007aff' },
+    resolved: { label: '完了', color: '#34c759' },
+    rejected: { label: '却下', color: '#8e8e93' },
+  };
+
   const CJK_REGEX = /[\u3000-\u303F\u3040-\u309F\u30A0-\u30FF\u31F0-\u31FF\u3400-\u4DBF\u4E00-\u9FFF\uF900-\uFAFF\uFF01-\uFF60\uFF65-\uFF9F\u2F00-\u2FDF]/;
   const SMALL_PUNCT_REGEX = /[\u3001\u3002\u300C-\u300F\u30FB\uFF0C\uFF0E\uFF61-\uFF65]/;
   const MINCHO_STACK = '"Hiragino Mincho ProN", "YuMincho", "Yu Mincho", "MS PMincho", serif';
   const GOTHIC_STACK = '"Hiragino Sans", "Hiragino Kaku Gothic ProN", "YuGothic", "Yu Gothic", "Meiryo", sans-serif';
+  const LS_PREFS_KEY = 'pdf_studio_pro_prefs_v2';
 
   if (window.pdfjsLib) {
     window.pdfjsLib.GlobalWorkerOptions.workerSrc = WORKER_URL;
@@ -1387,9 +1517,15 @@
       .replace(/"/g, '&quot;');
   }
 
-  // ================= Separated IndexedDB Storage =================
-  const DB_NAME = 'PdfStudioProDB';
-  const DB_VERSION = 1;
+  function formatTimestamp(ts) {
+    const d = new Date(ts || Date.now());
+    const pad = (n) => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  }
+
+  // ================= 10. Separated IndexedDB Storage =================
+  const DB_NAME = 'PdfStudioProDB_v2';
+  const DB_VERSION = 2;
   let dbPromise = null;
 
   function openDb() {
@@ -1401,6 +1537,8 @@
           const db = e.target.result;
           if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('annots')) db.createObjectStore('annots', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
+          if (!db.objectStoreNames.contains('prefs')) db.createObjectStore('prefs', { keyPath: 'key' });
         };
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => resolve(null);
@@ -1411,54 +1549,119 @@
     return dbPromise;
   }
 
-  async function savePdfBinaryToDb(doc) {
-    const db = await openDb();
-    if (!db) return;
-    try {
-      const tx = db.transaction('pdfs', 'readwrite');
-      tx.objectStore('pdfs').put({ id: doc.id, name: doc.name, bytes: doc.bytes });
-    } catch (_) {}
+  function idbGet(storeName, key) {
+    return openDb().then((db) => new Promise((resolve) => {
+      if (!db) return resolve(null);
+      try {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => resolve(null);
+      } catch (_) {
+        resolve(null);
+      }
+    }));
   }
 
-  const annotSaveTimers = new Map();
-  function scheduleSaveAnnotsToDb(doc) {
-    if (!doc) return;
-    clearTimeout(annotSaveTimers.get(doc.id));
-    annotSaveTimers.set(doc.id, setTimeout(async () => {
-      const db = await openDb();
+  function idbPut(storeName, val) {
+    return openDb().then((db) => {
       if (!db) return;
       try {
-        const payload = {
-          id: doc.id,
-          pages: doc.pages.map((p) => ({
-            strokes: p.strokes.map(({ _path2d, _bbox, ...rest }) => rest),
-            highlights: p.highlights,
-            comments: p.comments,
-          })),
-        };
-        const tx = db.transaction('annots', 'readwrite');
-        tx.objectStore('annots').put(payload);
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).put(val);
       } catch (_) {}
-    }, 1000));
+    });
   }
 
-  // ================= Application State =================
+  function idbDelete(storeName, key) {
+    return openDb().then((db) => {
+      if (!db) return;
+      try {
+        const tx = db.transaction(storeName, 'readwrite');
+        tx.objectStore(storeName).delete(key);
+      } catch (_) {}
+    });
+  }
+
+  // ================= 2. Preferences, Persistence & Auto-Sorting =================
   const prefs = {
-    tool: 'pen', // 'text' | 'lasso' | 'pen' | 'highlighter' | 'eraser'
+    tool: 'pen',
     color: '#1c1c1e',
-    jpMode: 'auto', // 'auto' | 'force' | 'standard'
+    jpMode: 'auto',
     presets: {
-      pen: [{ width: 2.0 }, { width: 4.0 }, { width: 8.0 }],
-      highlighter: [{ width: 14.0 }, { width: 22.0 }, { width: 32.0 }],
-      eraser: [{ width: 18.0 }, { width: 32.0 }, { width: 52.0 }],
+      pen: [{ width: 1.5 }, { width: 3.0 }, { width: 6.0 }],
+      highlighter: [{ width: 12.0 }, { width: 20.0 }, { width: 30.0 }],
+      eraser: [{ width: 14.0 }, { width: 28.0 }, { width: 44.0 }],
     },
     activePresetSlot: {
-      pen: 0,
+      pen: 1,
       highlighter: 1,
       eraser: 1,
     },
   };
 
+  function savePrefs() {
+    const payload = {
+      tool: prefs.tool,
+      color: prefs.color,
+      jpMode: prefs.jpMode,
+      presets: prefs.presets,
+      activePresetSlot: prefs.activePresetSlot,
+    };
+    try {
+      localStorage.setItem(LS_PREFS_KEY, JSON.stringify(payload));
+    } catch (_) {}
+    idbPut('prefs', { key: 'user_prefs', data: payload });
+  }
+
+  async function loadPrefs() {
+    let loaded = null;
+    try {
+      const raw = localStorage.getItem(LS_PREFS_KEY);
+      if (raw) loaded = JSON.parse(raw);
+    } catch (_) {}
+
+    if (!loaded) {
+      const rec = await idbGet('prefs', 'user_prefs');
+      if (rec && rec.data) loaded = rec.data;
+    }
+
+    if (loaded) {
+      if (loaded.tool) prefs.tool = loaded.tool;
+      if (loaded.color) prefs.color = loaded.color;
+      if (loaded.jpMode) prefs.jpMode = loaded.jpMode;
+      if (loaded.presets) {
+        ['pen', 'highlighter', 'eraser'].forEach((t) => {
+          if (Array.isArray(loaded.presets[t]) && loaded.presets[t].length === 3) {
+            prefs.presets[t] = loaded.presets[t].map((p) => ({ width: Number(p.width) || 2 }));
+          }
+        });
+      }
+      if (loaded.activePresetSlot) {
+        ['pen', 'highlighter', 'eraser'].forEach((t) => {
+          const idx = Number(loaded.activePresetSlot[t]);
+          if (idx >= 0 && idx <= 2) prefs.activePresetSlot[t] = idx;
+        });
+      }
+    }
+  }
+
+  function sortToolPresetsAscending(tool) {
+    if (!prefs.presets[tool]) return;
+    const activeSlot = prefs.activePresetSlot[tool] || 0;
+    const tagged = prefs.presets[tool].map((item, idx) => ({
+      width: Number(item.width),
+      isActive: idx === activeSlot,
+    }));
+    tagged.sort((a, b) => a.width - b.width);
+    prefs.presets[tool] = tagged.map((t) => ({ width: t.width }));
+    const newActiveIdx = tagged.findIndex((t) => t.isActive);
+    prefs.activePresetSlot[tool] = newActiveIdx >= 0 ? newActiveIdx : 0;
+    savePrefs();
+    syncToolbarUI();
+  }
+
+  // ================= Application State =================
   const state = {
     docs: [],
     activePaneIndex: 0,
@@ -1466,10 +1669,11 @@
     splitRatio: 0.5,
     sidebarOpen: false,
     sidebarTab: 'thumbs',
+    annotFilter: 'all', // 'all' | 'open' | 'review' | 'resolved' | 'rejected'
     activeLasso: null,
     activeShapeSnap: null,
     pendingTextSelection: null,
-    editingComment: null,
+    editingAnnot: null,
     activeStylusCancelFn: null,
   };
 
@@ -1502,7 +1706,40 @@
     },
   ];
 
-  // ================= Toast & Helpers =================
+  // ================= Persistence Helpers for Docs, Annots & Meta =================
+  const annotSaveTimers = new Map();
+  function scheduleSaveAnnotsToDb(doc) {
+    if (!doc) return;
+    clearTimeout(annotSaveTimers.get(doc.id));
+    annotSaveTimers.set(doc.id, setTimeout(() => {
+      const payload = {
+        id: doc.id,
+        pages: doc.pages.map((p) => ({
+          strokes: p.strokes.map(({ _path2d, _bbox, ...rest }) => rest),
+          userAnnots: p.highlights.filter((h) => !h.isNative),
+          nativeOverrides: p.highlights
+            .filter((h) => h.isNative)
+            .reduce((acc, h) => {
+              acc[h.nativeKey] = { status: h.status, replies: h.replies || [] };
+              return acc;
+            }, {}),
+        })),
+      };
+      idbPut('annots', payload);
+    }, 650));
+  }
+
+  function saveAppMeta() {
+    idbPut('meta', {
+      key: 'workspace_meta',
+      docIds: state.docs.map((d) => d.id),
+      splitMode: state.splitMode,
+      splitRatio: state.splitRatio,
+      paneDocs: [panes[0].docId, panes[1].docId],
+    });
+  }
+
+  // ================= Toast & Basic Helpers =================
   let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('floating-toast');
@@ -1531,7 +1768,7 @@
       const slot = prefs.activePresetSlot[t] || 0;
       return prefs.presets[t][slot].width;
     }
-    return 3;
+    return 2.5;
   }
 
   function setCurrentStrokeWidth(val) {
@@ -1539,10 +1776,11 @@
     if (t === 'pen' || t === 'highlighter' || t === 'eraser') {
       const slot = prefs.activePresetSlot[t] || 0;
       prefs.presets[t][slot].width = Number(val);
+      savePrefs();
     }
   }
 
-  // ================= Anti-Aliased Crisp Ink & Path2D / BBox Cache =================
+  // ================= 3. Uniform-Width Anti-Aliased Ink Engine =================
   function configureCrispInkContext(ctx) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -1551,14 +1789,15 @@
     ctx.miterLimit = 2;
   }
 
+  // Computes exact aspect-ratio-preserving canvas bitmap size capped at 2048px
   function computeCappedInkSize(cssW, cssH) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-    let w = Math.max(1, Math.floor(cssW * dpr));
-    let h = Math.max(1, Math.floor(cssH * dpr));
+    let w = Math.max(1, Math.round(cssW * dpr));
+    let h = Math.max(1, Math.round(cssH * dpr));
     if (w > MAX_INK_BITMAP_DIM || h > MAX_INK_BITMAP_DIM) {
       const ratio = MAX_INK_BITMAP_DIM / Math.max(w, h);
-      w = Math.max(1, Math.floor(w * ratio));
-      h = Math.max(1, Math.floor(h * ratio));
+      w = Math.max(1, Math.round(w * ratio));
+      h = Math.max(1, Math.round(h * ratio));
     }
     return { w, h };
   }
@@ -1591,8 +1830,8 @@
     return stroke._bbox;
   }
 
-  function buildStrokePath2D(stroke) {
-    if (stroke._path2d) return stroke._path2d;
+  function buildStrokePath2D(stroke, forceRebuild = false) {
+    if (stroke._path2d && !forceRebuild) return stroke._path2d;
     const path = new Path2D();
 
     if (stroke.kind === 'shape') {
@@ -1617,7 +1856,7 @@
     if (pts.length === 0) return path;
 
     if (pts.length === 1) {
-      const r = Math.max(0.5, (stroke.width || 3) * 0.45);
+      const r = Math.max(0.4, (stroke.width || 2) * 0.5);
       path.arc(pts[0].x, pts[0].y, r, 0, Math.PI * 2);
       stroke._path2d = path;
       return path;
@@ -1656,9 +1895,8 @@
     const ctx = canvas.getContext('2d');
     const w = canvas.width;
     const h = canvas.height;
-    const scaleX = w / MODEL_REF_WIDTH;
-    const modelH = MODEL_REF_WIDTH * (pv.pageModel.baseHeight / pv.pageModel.baseWidth);
-    const scaleY = h / modelH;
+    // SINGLE UNIFORM SCALE FACTOR (pageModel.baseWidth) for both X and Y axes
+    const inkScale = w / pv.pageModel.baseWidth;
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, w, h);
@@ -1671,7 +1909,7 @@
         bctx.setTransform(1, 0, 0, 1, 0, 0);
         bctx.clearRect(0, 0, w, h);
         bctx.save();
-        bctx.scale(scaleX, scaleY);
+        bctx.scale(inkScale, inkScale);
         configureCrispInkContext(bctx);
         bctx.strokeStyle = stroke.color;
         bctx.fillStyle = stroke.color;
@@ -1690,7 +1928,7 @@
         ctx.restore();
       } else {
         ctx.save();
-        ctx.scale(scaleX, scaleY);
+        ctx.scale(inkScale, inkScale);
         configureCrispInkContext(ctx);
         ctx.globalCompositeOperation = 'source-over';
         ctx.globalAlpha = 1.0;
@@ -1726,7 +1964,6 @@
       pages: doc.pages.map((p) => ({
         strokes: p.strokes.map(({ _path2d, _bbox, ...rest }) => rest),
         highlights: p.highlights,
-        comments: p.comments,
       })),
     });
     doc.history = doc.history.slice(0, doc.historyIndex + 1);
@@ -1748,7 +1985,6 @@
       if (!saved) return;
       p.strokes = saved.strokes || [];
       p.highlights = saved.highlights || [];
-      p.comments = saved.comments || [];
     });
     syncDocAcrossAllPanes(doc.id);
     renderSidebar();
@@ -1782,14 +2018,16 @@
     document.getElementById('btn-redo').disabled = !doc || doc.historyIndex >= doc.history.length - 1;
   }
 
-  // ================= CJK Missing Glyph Auto-Recovery =================
-  function recoverMissingCjkGlyphs(ctx, canvas, viewport, textContent, jpMode, page) {
+  // ================= CJK Missing Glyph Auto-Recovery (With Ink Check Cache) =================
+  function recoverMissingCjkGlyphs(ctx, canvas, viewport, textContent, jpMode, page, pageModel = null) {
     if (!textContent || !Array.isArray(textContent.items) || jpMode === 'standard') return;
     let imgData = null;
-    try {
-      imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-    } catch (_) {
-      return;
+    if (jpMode === 'auto') {
+      try {
+        imgData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      } catch (_) {
+        return;
+      }
     }
 
     const styles = textContent.styles || {};
@@ -1797,13 +2035,15 @@
     const vScale = viewport.scale;
     const cWidth = canvas.width;
     const cHeight = canvas.height;
+    const missingCache = pageModel ? (pageModel._cjkMissingCache || (pageModel._cjkMissingCache = new Map())) : null;
 
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.textBaseline = 'alphabetic';
     ctx.textAlign = 'left';
 
-    for (const item of textContent.items) {
+    for (let itemIdx = 0; itemIdx < textContent.items.length; itemIdx++) {
+      const item = textContent.items[itemIdx];
       if (!item || !item.str || !CJK_REGEX.test(item.str)) continue;
       const styleObj = styles[item.fontName] || {};
       let realName = item.fontName || '';
@@ -1838,27 +2078,34 @@
 
         if (!CJK_REGEX.test(ch) || ch === ' ' || ch === '\u3000') continue;
 
-        const x0 = Math.max(0, Math.floor(cx + cw * 0.12));
-        const x1 = Math.min(cWidth - 1, Math.ceil(cx + cw * 0.88));
-        const y0 = Math.max(0, Math.floor(by - fontPx * 0.86));
-        const y1 = Math.min(cHeight - 1, Math.ceil(by + fontPx * 0.14));
-        if (x1 < x0 || y1 < y0) continue;
-
+        const cacheKey = `${itemIdx}_${i}`;
         let shouldDraw = (jpMode === 'force');
+
         if (!shouldDraw) {
-          let ink = 0;
-          for (let py = y0; py <= y1 && ink <= 2; py++) {
-            const row = py * cWidth * 4;
-            for (let px = x0; px <= x1; px++) {
-              const p = row + px * 4;
-              if (imgData[p + 3] > 40 && (imgData[p] < 225 || imgData[p + 1] < 225 || imgData[p + 2] < 225)) {
-                ink++;
-                if (ink > 2) break;
+          if (missingCache && missingCache.has(cacheKey)) {
+            shouldDraw = missingCache.get(cacheKey);
+          } else if (imgData) {
+            const x0 = Math.max(0, Math.floor(cx + cw * 0.12));
+            const x1 = Math.min(cWidth - 1, Math.ceil(cx + cw * 0.88));
+            const y0 = Math.max(0, Math.floor(by - fontPx * 0.86));
+            const y1 = Math.min(cHeight - 1, Math.ceil(by + fontPx * 0.14));
+            if (x1 >= x0 && y1 >= y0) {
+              let ink = 0;
+              for (let py = y0; py <= y1 && ink <= 2; py++) {
+                const row = py * cWidth * 4;
+                for (let px = x0; px <= x1; px++) {
+                  const p = row + px * 4;
+                  if (imgData[p + 3] > 40 && (imgData[p] < 225 || imgData[p + 1] < 225 || imgData[p + 2] < 225)) {
+                    ink++;
+                    if (ink > 2) break;
+                  }
+                }
               }
+              const area = (x1 - x0 + 1) * (y1 - y0 + 1);
+              shouldDraw = (ink === 0) || (!SMALL_PUNCT_REGEX.test(ch) && area >= 64 && ink <= 1);
+              if (missingCache) missingCache.set(cacheKey, shouldDraw);
             }
           }
-          const area = (x1 - x0 + 1) * (y1 - y0 + 1);
-          shouldDraw = (ink === 0) || (!SMALL_PUNCT_REGEX.test(ch) && area >= 64 && ink <= 1);
         }
 
         if (shouldDraw) {
@@ -1879,19 +2126,19 @@
 
     const pagesData = [
       {
-        title: 'PDF Studio Pro Web — クイックガイド & ノート演習',
-        sub: 'iPad / Apple Pencil 専用設計・滑らかインク・直感2本指ズーム・2画面分割',
+        title: 'PDF Studio Pro Web — クイックガイド & 演習',
+        sub: 'iPad / Apple Pencil 専用・均一太さインク・ダブルバッファ高解像度ズーム・2画面分割',
         lines: [
           '1. Apple Pencil 描画 & 指スクロールの完全分離',
           '・ペン・蛍光ペン・消しゴムは Apple Pencil で即座に描画でき、1本指で滑らかにスクロールできます。',
-          '・2本指ピンチで指の間の位置を中心に直感的に拡大・縮小＆パンできます。',
+          '・2本指ピンチで指の間の位置を中心に拡大・縮小＆パンでき、白フラッシュなしで鮮明に描画されます。',
           '',
           '2. 図形スナップ & 投げ縄ツール（Lasso）',
           '・ペンで線・四角形・円を描いて 0.45 秒静止すると綺麗な図形に自動整形されます。',
-          '・投げ縄で囲むと、囲んだ形のまま移動・四隅ハンドルで拡大縮小・色変更・複製ができます。',
+          '・投げ縄で囲むと、移動・四隅ハンドルで拡大縮小・色変更・複製ができます。',
           '',
-          '3. 2画面分割（Split View） & ショートカット',
-          '・2本指タップで「取り消す」、3本指タップで「やり直す」を素早く実行できます。',
+          '3. 注釈ステータス管理 & 返信スレッド',
+          '・テキストツールで本文をなぞるとハイライト＆コメントを追加でき、ステータス管理と返信ができます。',
         ],
         formula: 'F(w) = Int_{-inf}^{inf} f(t) e^{-iwt} dt  ,   ||f||_2^2 = (1/2pi) ||F||_2^2',
       },
@@ -1899,20 +2146,10 @@
         title: '第2ページ — 数式・図形フリーハンド演習シート',
         sub: '下の方眼エリアに直線・長方形・円を描いて 0.45 秒静止してみてください',
         lines: [
-          '・テキストツールに切り替えると、PDF本文をなぞってハイライトやコメントを追加できます。',
-          '・右上の共有アイコンから、注釈・手書きを埋め込んだPDFをそのまま書き出せます。',
+          '・太さプリセットを調整すると、自動で細い順（左→右）に並び替えて保存されます。',
+          '・右上の共有アイコンから、注釈・手書きを埋め込んだPDFを書き出せます。',
         ],
         formula: 'A = Q Lambda Q^T = Sum_{k=1}^{n} lambda_k u_k u_k^T',
-      },
-      {
-        title: '第3ページ — 2画面参照用・定理まとめシート',
-        sub: '左画面で演習しながら、右画面でこのページを開いて公式を参照できます',
-        lines: [
-          '・コーシー・シュワルツの不等式:  |<u, v>| <= ||u|| · ||v||',
-          '・オイラーの公式:  e^{i theta} = cos(theta) + i sin(theta)',
-          '・ガウス積分:  Int_{-inf}^{inf} e^{-x^2} dx = sqrt(pi)',
-        ],
-        formula: 'nabla x E = - dB / dt  ,   nabla · D = rho',
       },
     ];
 
@@ -2026,8 +2263,8 @@
     return await pdfDoc.save();
   }
 
-  // ================= Document Loading & Management =================
-  async function openPdfFromBytes(bytes, name) {
+  // ================= Document Loading & Annotation Extraction =================
+  async function openPdfFromBytes(bytes, name, existingId = null, skipAssign = false) {
     const uint8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
     const loadingTask = window.pdfjsLib.getDocument({
       data: new Uint8Array(uint8.slice(0)),
@@ -2038,11 +2275,17 @@
     });
     const pdfProxy = await loadingTask.promise;
 
+    const docId = existingId || uid('doc');
+    const savedAnnots = await idbGet('annots', docId);
+
     const pages = [];
     for (let i = 1; i <= pdfProxy.numPages; i++) {
       const pg = await pdfProxy.getPage(i);
       const vp = pg.getViewport({ scale: 1 });
       const highlights = [];
+      const savedPage = savedAnnots && savedAnnots.pages ? savedAnnots.pages[i - 1] : null;
+      const nativeOverrides = (savedPage && savedPage.nativeOverrides) || {};
+
       try {
         const annots = await pg.getAnnotations({ intent: 'display' });
         const popupByParent = new Map();
@@ -2054,12 +2297,9 @@
           }
         }
 
-        const supported = new Set([
-          'Highlight', 'Underline', 'StrikeOut', 'Squiggly',
-          'Text', 'FreeText', 'Square', 'Circle', 'Stamp',
-        ]);
-
-        for (const a of annots) {
+        const supported = new Set(['Highlight', 'Underline', 'StrikeOut', 'Squiggly', 'Text', 'FreeText']);
+        for (let aIdx = 0; aIdx < annots.length; aIdx++) {
+          const a = annots[aIdx];
           if (!supported.has(a.subtype)) continue;
           const rawComment = (a.contentsObj && a.contentsObj.str) || a.contents || (a.richText && a.richText.str) || popupByParent.get(a.id) || '';
           const author = (a.titleObj && a.titleObj.str) || a.title || '';
@@ -2091,32 +2331,47 @@
           }
 
           if (rects.length > 0 && (rawComment || a.subtype === 'Highlight' || a.subtype === 'Text' || a.subtype === 'FreeText')) {
+            const nativeKey = a.id || `p${i}_${a.subtype}_${aIdx}`;
+            const ov = nativeOverrides[nativeKey];
             highlights.push({
               id: uid('hl'),
+              nativeKey,
               text: '',
               comment: rawComment,
               author,
               subtype: a.subtype,
               isNative: true,
+              status: (ov && ov.status) || 'open',
+              replies: (ov && Array.isArray(ov.replies)) ? ov.replies : [],
               rects,
             });
           }
         }
       } catch (_) {}
 
+      if (savedPage && Array.isArray(savedPage.userAnnots)) {
+        for (const ua of savedPage.userAnnots) {
+          highlights.push({
+            ...ua,
+            status: ua.status || 'open',
+            replies: Array.isArray(ua.replies) ? ua.replies : [],
+            isNative: false,
+          });
+        }
+      }
+
       pages.push({
         pageIndex: i - 1,
         pageNumber: i,
         baseWidth: vp.width,
         baseHeight: vp.height,
-        strokes: [],
+        strokes: (savedPage && Array.isArray(savedPage.strokes)) ? savedPage.strokes : [],
         highlights,
-        comments: [],
       });
     }
 
     const doc = {
-      id: uid('doc'),
+      id: docId,
       name: name || '無題.pdf',
       bytes: uint8,
       pdfProxy,
@@ -2128,12 +2383,17 @@
 
     pushDocHistory(doc);
     state.docs.push(doc);
-    savePdfBinaryToDb(doc);
+    if (!existingId) {
+      idbPut('pdfs', { id: doc.id, name: doc.name, bytes: doc.bytes });
+    }
 
-    const activePane = getActivePane();
-    assignDocToPane(activePane, doc.id);
-    if (state.splitMode && !panes[1].docId) {
-      assignDocToPane(panes[1], doc.id);
+    if (!skipAssign) {
+      const activePane = getActivePane();
+      assignDocToPane(activePane, doc.id);
+      if (state.splitMode && !panes[1].docId) {
+        assignDocToPane(panes[1], doc.id);
+      }
+      saveAppMeta();
     }
 
     renderTabsStrip();
@@ -2157,7 +2417,7 @@
         ctx.fillRect(0, 0, c.width, c.height);
         await pg.render({ canvasContext: ctx, viewport: vp }).promise;
         const tc = await pg.getTextContent();
-        recoverMissingCjkGlyphs(ctx, c, vp, tc, prefs.jpMode, pg);
+        recoverMissingCjkGlyphs(ctx, c, vp, tc, prefs.jpMode, pg, doc.pages[i]);
         doc.thumbUrls.set(i, c.toDataURL('image/jpeg', 0.78));
       } catch (_) {}
     }
@@ -2168,6 +2428,8 @@
     const idx = state.docs.findIndex((d) => d.id === docId);
     if (idx === -1) return;
     state.docs.splice(idx, 1);
+    idbDelete('pdfs', docId);
+    idbDelete('annots', docId);
 
     const fallbackId = state.docs[0] ? state.docs[0].id : null;
     for (const pane of panes) {
@@ -2175,6 +2437,7 @@
         assignDocToPane(pane, fallbackId);
       }
     }
+    saveAppMeta();
     renderTabsStrip();
     syncPaneSelectors();
     renderSidebar();
@@ -2183,7 +2446,7 @@
     }
   }
 
-  // ================= Pane & Virtualized Page View Rendering =================
+  // ================= 5. Double-Buffered Zoom & HD Vector Overlay =================
   function assignDocToPane(pane, docId) {
     clearActiveLasso();
     commitActiveShapeSnap();
@@ -2223,16 +2486,16 @@
       const textLayer = document.createElement('div');
       textLayer.className = 'text-layer';
 
-      const annotLayer = document.createElement('div');
-      annotLayer.className = 'annot-layer';
-
       const inkCanvas = document.createElement('canvas');
       inkCanvas.className = 'ink-canvas';
 
       const liveCanvas = document.createElement('canvas');
       liveCanvas.className = 'live-canvas';
 
-      container.append(pdfCanvas, hdCanvas, textLayer, annotLayer, inkCanvas, liveCanvas);
+      const annotLayer = document.createElement('div');
+      annotLayer.className = 'annot-layer';
+
+      container.append(pdfCanvas, hdCanvas, textLayer, inkCanvas, liveCanvas, annotLayer);
       pane.stageEl.appendChild(container);
 
       const pv = {
@@ -2243,9 +2506,9 @@
         pdfCanvas,
         hdCanvas,
         textLayer,
-        annotLayer,
         inkCanvas,
         liveCanvas,
+        annotLayer,
         cssW,
         cssH,
         renderedKey: '',
@@ -2270,7 +2533,7 @@
     if (immediate) {
       renderVisiblePages(pane);
     } else {
-      pane.renderTimer = setTimeout(() => renderVisiblePages(pane), 120);
+      pane.renderTimer = setTimeout(() => renderVisiblePages(pane), 110);
     }
   }
 
@@ -2287,15 +2550,13 @@
     pv.hdKey = '';
   }
 
+  // Double-buffered HD vector tile rendering (never flashes white)
   async function renderPageHdOverlay(pv) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-    const neededW = pv.cssW * dpr;
-
-    if (!pv.pdfCanvas.width || neededW <= pv.pdfCanvas.width * 1.15) {
+    if (pv.pane.zoom <= 1.15) {
       clearPageHdOverlay(pv);
       return;
     }
-
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     const vpRect = pv.pane.viewportEl.getBoundingClientRect();
     const pgRect = pv.container.getBoundingClientRect();
     const margin = 120;
@@ -2344,20 +2605,16 @@
       const cropPxX = cropCssX * effDpr;
       const cropPxY = cropCssY * effDpr;
 
-      pv.hdCanvas.width = tileW;
-      pv.hdCanvas.height = tileH;
-      pv.hdCanvas.style.left = `${cropCssX}px`;
-      pv.hdCanvas.style.top = `${cropCssY}px`;
-      pv.hdCanvas.style.width = `${cropCssW}px`;
-      pv.hdCanvas.style.height = `${cropCssH}px`;
-      pv.hdCanvas.style.display = 'block';
-
-      const ctx = pv.hdCanvas.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, tileW, tileH);
+      // Render into offscreen canvas first, then atomically swap
+      const offscreen = document.createElement('canvas');
+      offscreen.width = tileW;
+      offscreen.height = tileH;
+      const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
+      offCtx.fillStyle = '#ffffff';
+      offCtx.fillRect(0, 0, tileW, tileH);
 
       const task = pdfPage.render({
-        canvasContext: ctx,
+        canvasContext: offCtx,
         viewport: fullVp,
         transform: [1, 0, 0, 1, -cropPxX, -cropPxY],
       });
@@ -2370,16 +2627,22 @@
         const shiftedVp = {
           scale: fullVp.scale,
           transform: [
-            fullVp.transform[0],
-            fullVp.transform[1],
-            fullVp.transform[2],
-            fullVp.transform[3],
-            fullVp.transform[4] - cropPxX,
-            fullVp.transform[5] - cropPxY,
+            fullVp.transform[0], fullVp.transform[1],
+            fullVp.transform[2], fullVp.transform[3],
+            fullVp.transform[4] - cropPxX, fullVp.transform[5] - cropPxY,
           ],
         };
-        recoverMissingCjkGlyphs(ctx, pv.hdCanvas, shiftedVp, tc, prefs.jpMode, pdfPage);
+        recoverMissingCjkGlyphs(offCtx, offscreen, shiftedVp, tc, prefs.jpMode, pdfPage, pv.pageModel);
       }
+
+      pv.hdCanvas.width = tileW;
+      pv.hdCanvas.height = tileH;
+      pv.hdCanvas.style.left = `${cropCssX}px`;
+      pv.hdCanvas.style.top = `${cropCssY}px`;
+      pv.hdCanvas.style.width = `${cropCssW}px`;
+      pv.hdCanvas.style.height = `${cropCssH}px`;
+      pv.hdCanvas.style.display = 'block';
+      pv.hdCanvas.getContext('2d').drawImage(offscreen, 0, 0);
       pv.hdKey = hdKey;
     } catch (err) {
       if (err && err.name !== 'RenderingCancelledException') {
@@ -2419,9 +2682,7 @@
         clearPageHdOverlay(pv);
       } else if (isNear) {
         ensureCanvasSized(pv);
-        renderPagePdfLayer(pv).then(() => {
-          renderPageHdOverlay(pv);
-        });
+        renderPagePdfLayer(pv).then(() => renderPageHdOverlay(pv));
       }
     }
 
@@ -2433,6 +2694,7 @@
     }
   }
 
+  // Double-buffered base PDF page render (offscreen -> atomic drawImage swap)
   async function renderPagePdfLayer(pv) {
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     let targetW = Math.max(1, Math.floor(pv.cssW * dpr));
@@ -2458,19 +2720,26 @@
       const renderVp = pdfPage.getViewport({ scale: renderScale });
       const cssVp = pdfPage.getViewport({ scale: cssScale });
 
-      pv.pdfCanvas.width = targetW;
-      pv.pdfCanvas.height = targetH;
-      const ctx = pv.pdfCanvas.getContext('2d', { willReadFrequently: true });
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, targetW, targetH);
+      const offscreen = document.createElement('canvas');
+      offscreen.width = targetW;
+      offscreen.height = targetH;
+      const offCtx = offscreen.getContext('2d', { willReadFrequently: true });
+      offCtx.fillStyle = '#ffffff';
+      offCtx.fillRect(0, 0, targetW, targetH);
 
-      const task = pdfPage.render({ canvasContext: ctx, viewport: renderVp });
+      const task = pdfPage.render({ canvasContext: offCtx, viewport: renderVp });
       pv.renderTask = task;
       await task.promise;
       pv.renderTask = null;
 
       const textContent = await pdfPage.getTextContent({ includeMarkedContent: false });
-      recoverMissingCjkGlyphs(ctx, pv.pdfCanvas, renderVp, textContent, prefs.jpMode, pdfPage);
+      recoverMissingCjkGlyphs(offCtx, offscreen, renderVp, textContent, prefs.jpMode, pdfPage, pv.pageModel);
+
+      // Atomic swap to visible canvas
+      pv.pdfCanvas.width = targetW;
+      pv.pdfCanvas.height = targetH;
+      pv.pdfCanvas.getContext('2d').drawImage(offscreen, 0, 0);
+
       buildPageTextLayer(pv, textContent, cssVp);
       pv.renderedKey = key;
     } catch (err) {
@@ -2509,7 +2778,7 @@
     layer.appendChild(frag);
   }
 
-  // ================= Exact Anchor-Delta Zoom Engine =================
+  // ================= Anchor-Delta Zoom Engine =================
   function findAnchorPageView(pane, clientX, clientY) {
     let best = null;
     let bestDist = Infinity;
@@ -2579,7 +2848,6 @@
       }
     }
 
-    // Force synchronous reflow and align scroll via exact screen-space delta (Zero Jump!)
     if (anchorView && anchorRel && screenPoint) {
       void vp.offsetWidth;
       const newR = anchorView.container.getBoundingClientRect();
@@ -2590,7 +2858,7 @@
     scheduleVisiblePagesRender(pane, false);
   }
 
-  // ================= Ultra-Lightweight Eraser Reticle & Hit Test =================
+  // ================= 4. Lightweight Eraser & Immediate Red Reticle Hide =================
   const eraserReticleEl = document.getElementById('eraser-reticle');
   let reticleRafId = null;
   let reticleVisible = false;
@@ -2638,7 +2906,7 @@
     return (px - cx) * (px - cx) + (py - cy) * (py - cy);
   }
 
-  // ================= Two-Layer Ink, Hold-to-Snap & Anti-Scroll-Hijack =================
+  // ================= Page View Drawing, Hold-to-Snap & Interaction =================
   function ensureCanvasSized(pv) {
     const { w, h } = computeCappedInkSize(pv.cssW, pv.cssH);
     if (pv.inkCanvas.width !== w || pv.inkCanvas.height !== h || pv.liveCanvas.width !== w || pv.liveCanvas.height !== h) {
@@ -2675,7 +2943,7 @@
 
     const chord = Math.hypot(end.x - start.x, end.y - start.y);
     const diag = Math.hypot(maxX - minX, maxY - minY);
-    if (diag < 12) return null;
+    if (diag < 10) return null;
 
     if (lineOnly || (chord > diag * 0.72 && pathLen < chord * 1.28)) {
       return {
@@ -2692,7 +2960,7 @@
       };
     }
 
-    if (chord < diag * 0.45 && (maxX - minX) > 16 && (maxY - minY) > 16) {
+    if (chord < diag * 0.45 && (maxX - minX) > 14 && (maxY - minY) > 14) {
       const cx = (minX + maxX) * 0.5;
       const cy = (minY + maxY) * 0.5;
       const rx = (maxX - minX) * 0.5;
@@ -2704,13 +2972,12 @@
         const ex = (p.x - cx) / rx;
         const ey = (p.y - cy) / ry;
         ellipseErr += Math.abs(Math.hypot(ex, ey) - 1);
-        const dRect = Math.min(
+        rectErr += Math.min(
           Math.abs(p.x - minX) / rx,
           Math.abs(p.x - maxX) / rx,
           Math.abs(p.y - minY) / ry,
           Math.abs(p.y - maxY) / ry
         );
-        rectErr += dRect;
       }
 
       return {
@@ -2741,20 +3008,21 @@
     let holdTimer = null;
     let pendingErasedIds = null;
     let eraseRedrawScheduled = false;
+    let liveRafId = null;
     let lastEraseClientX = -999;
     let lastEraseClientY = -999;
     let cachedRect = null;
-    let prevMid = null;
     let smoothPt = null;
     let stylusTouchActive = false;
 
-    const modelH = MODEL_REF_WIDTH * (pv.pageModel.baseHeight / pv.pageModel.baseWidth);
+    const baseW = pv.pageModel.baseWidth;
+    const baseH = pv.pageModel.baseHeight;
 
-    function toModel(clientX, clientY) {
+    function toPageCoord(clientX, clientY) {
       const rect = cachedRect || live.getBoundingClientRect();
       return {
-        x: ((clientX - rect.left) / Math.max(1, rect.width)) * MODEL_REF_WIDTH,
-        y: ((clientY - rect.top) / Math.max(1, rect.height)) * modelH,
+        x: ((clientX - rect.left) / Math.max(1, rect.width)) * baseW,
+        y: ((clientY - rect.top) / Math.max(1, rect.height)) * baseH,
       };
     }
 
@@ -2768,12 +3036,42 @@
       live.style.touchAction = prefs.tool === 'lasso' ? 'none' : 'pan-x pan-y';
     }
 
+    function scheduleLiveStrokeRender() {
+      if (liveRafId) return;
+      liveRafId = requestAnimationFrame(() => {
+        liveRafId = null;
+        clearLiveCanvas();
+        const inkScale = live.width / baseW;
+        const target = snappedPreview || currentStroke;
+        if (!target) return;
+
+        const path = buildStrokePath2D(target, true);
+        liveCtx.save();
+        liveCtx.scale(inkScale, inkScale);
+        configureCrispInkContext(liveCtx);
+        liveCtx.strokeStyle = target.color;
+        liveCtx.fillStyle = target.color;
+        liveCtx.lineWidth = target.width;
+        liveCtx.globalAlpha = target.tool === 'highlighter' ? 0.36 : 1.0;
+        if (target.points && target.points.length === 1 && target.kind !== 'shape') {
+          liveCtx.fill(path);
+        } else {
+          liveCtx.stroke(path);
+        }
+        liveCtx.restore();
+      });
+    }
+
     function cancelActiveStroke() {
       if (activePointerId === null) return;
       try { live.releasePointerCapture(activePointerId); } catch (_) {}
       activePointerId = null;
       cachedRect = null;
       clearTimeout(holdTimer);
+      if (liveRafId) {
+        cancelAnimationFrame(liveRafId);
+        liveRafId = null;
+      }
       clearLiveCanvas();
       currentStroke = null;
       snappedPreview = null;
@@ -2786,7 +3084,7 @@
       }
     }
 
-    // CRITICAL FIX 1: Non-passive touch listeners prevent iPadOS Safari from hijacking Apple Pencil into scrolling
+    // Intercept Apple Pencil stylus touch to prevent Safari scroll hijacking
     live.addEventListener('touchstart', (e) => {
       if (prefs.tool === 'text') return;
       const hasStylus = Array.from(e.touches).some((t) => t.touchType === 'stylus');
@@ -2813,21 +3111,6 @@
     };
     live.addEventListener('touchend', onTouchEndOrCancel, { passive: true });
     live.addEventListener('touchcancel', onTouchEndOrCancel, { passive: true });
-
-    function renderSnappedShapePreview(shape) {
-      clearLiveCanvas();
-      const scaleX = live.width / MODEL_REF_WIDTH;
-      const scaleY = live.height / modelH;
-      const path = buildStrokePath2D(shape);
-      liveCtx.save();
-      liveCtx.scale(scaleX, scaleY);
-      configureCrispInkContext(liveCtx);
-      liveCtx.strokeStyle = shape.color;
-      liveCtx.lineWidth = shape.width;
-      liveCtx.globalAlpha = shape.tool === 'highlighter' ? 0.36 : 1.0;
-      liveCtx.stroke(path);
-      liveCtx.restore();
-    }
 
     function eraseAtPoint(mPt) {
       const radius = getCurrentStrokeWidth();
@@ -2887,8 +3170,6 @@
     live.addEventListener('pointerdown', (e) => {
       if (prefs.tool === 'text') return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
-
-      // Native Apple Pencil mode: 1-finger touch scrolls for pen/highlighter/eraser; lasso allows pen, mouse, and 1-finger touch
       if (prefs.tool !== 'lasso' && e.pointerType === 'touch') return;
 
       setActivePane(pv.pane.index);
@@ -2908,13 +3189,13 @@
       state.activeStylusCancelFn = cancelActiveStroke;
       try { live.setPointerCapture(e.pointerId); } catch (_) {}
 
-      const pt = toModel(e.clientX, e.clientY);
+      const pt = toPageCoord(e.clientX, e.clientY);
 
       if (prefs.tool === 'eraser') {
         pendingErasedIds = new Set();
         lastEraseClientX = e.clientX;
         lastEraseClientY = e.clientY;
-        const pxDiam = Math.max(14, (getCurrentStrokeWidth() / MODEL_REF_WIDTH) * cachedRect.width * 2);
+        const pxDiam = Math.max(14, (getCurrentStrokeWidth() / baseW) * cachedRect.width * 2);
         eraserLiftCooldownUntil = 0;
         scheduleReticleUpdate(e.clientX, e.clientY, pxDiam);
         eraseAtPoint(pt);
@@ -2927,9 +3208,8 @@
         return;
       }
 
-      // Pen or Highlighter
       const pressure = (e.pointerType === 'pen' && e.pressure > 0 && e.pressure < 1)
-        ? (0.72 + 0.56 * e.pressure)
+        ? (0.75 + 0.5 * e.pressure)
         : 1.0;
       const width = Number((getCurrentStrokeWidth() * pressure).toFixed(2));
 
@@ -2943,20 +3223,7 @@
       };
       snappedPreview = null;
       smoothPt = { x: pt.x, y: pt.y };
-      prevMid = { x: pt.x, y: pt.y };
-
-      clearLiveCanvas();
-      const scaleX = live.width / MODEL_REF_WIDTH;
-      const scaleY = live.height / modelH;
-      liveCtx.save();
-      liveCtx.scale(scaleX, scaleY);
-      configureCrispInkContext(liveCtx);
-      liveCtx.fillStyle = currentStroke.color;
-      liveCtx.globalAlpha = currentStroke.tool === 'highlighter' ? 0.36 : 1.0;
-      liveCtx.beginPath();
-      liveCtx.arc(pt.x, pt.y, Math.max(0.5, width * 0.45), 0, Math.PI * 2);
-      liveCtx.fill();
-      liveCtx.restore();
+      scheduleLiveStrokeRender();
 
       clearTimeout(holdTimer);
       holdTimer = setTimeout(() => {
@@ -2964,7 +3231,7 @@
         const snapped = recognizeHoldSnapShape(currentStroke, prefs.tool === 'highlighter');
         if (snapped) {
           snappedPreview = snapped;
-          renderSnappedShapePreview(snappedPreview);
+          scheduleLiveStrokeRender();
           showToast('図形にスナップしました');
         }
       }, 450);
@@ -2977,29 +3244,28 @@
       if (prefs.tool === 'eraser') {
         const dx = e.clientX - lastEraseClientX;
         const dy = e.clientY - lastEraseClientY;
-        if (dx * dx + dy * dy < 6.25) return; // 2.5px throttle
+        if (dx * dx + dy * dy < 6.25) return; // < 2.5px skip
         lastEraseClientX = e.clientX;
         lastEraseClientY = e.clientY;
         const rect = cachedRect || live.getBoundingClientRect();
-        const pxDiam = Math.max(14, (getCurrentStrokeWidth() / MODEL_REF_WIDTH) * rect.width * 2);
+        const pxDiam = Math.max(14, (getCurrentStrokeWidth() / baseW) * rect.width * 2);
         scheduleReticleUpdate(e.clientX, e.clientY, pxDiam);
-        eraseAtPoint(toModel(e.clientX, e.clientY));
+        eraseAtPoint(toPageCoord(e.clientX, e.clientY));
         return;
       }
 
       if (prefs.tool === 'lasso' && lassoPoints) {
-        const pt = toModel(e.clientX, e.clientY);
+        const pt = toPageCoord(e.clientX, e.clientY);
         const last = lassoPoints[lassoPoints.length - 1];
-        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.5) {
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) >= 2.0) {
           lassoPoints.push(pt);
           clearLiveCanvas();
-          const scaleX = live.width / MODEL_REF_WIDTH;
-          const scaleY = live.height / modelH;
+          const inkScale = live.width / baseW;
           liveCtx.save();
-          liveCtx.scale(scaleX, scaleY);
+          liveCtx.scale(inkScale, inkScale);
           liveCtx.strokeStyle = '#007aff';
-          liveCtx.lineWidth = 2.0;
-          liveCtx.setLineDash([6, 5]);
+          liveCtx.lineWidth = 1.6;
+          liveCtx.setLineDash([5, 4]);
           liveCtx.fillStyle = 'rgba(0, 122, 255, 0.08)';
           liveCtx.beginPath();
           liveCtx.moveTo(lassoPoints[0].x, lassoPoints[0].y);
@@ -3017,51 +3283,37 @@
       if (!currentStroke) return;
 
       if (snappedPreview) {
-        const pt = toModel(e.clientX, e.clientY);
+        const pt = toPageCoord(e.clientX, e.clientY);
         snappedPreview.x2 = pt.x;
         snappedPreview.y2 = pt.y;
         delete snappedPreview._path2d;
         delete snappedPreview._bbox;
-        renderSnappedShapePreview(snappedPreview);
+        scheduleLiveStrokeRender();
         return;
       }
 
       const events = (typeof e.getCoalescedEvents === 'function') ? e.getCoalescedEvents() : [e];
-      const scaleX = live.width / MODEL_REF_WIDTH;
-      const scaleY = live.height / modelH;
-
-      liveCtx.save();
-      liveCtx.scale(scaleX, scaleY);
-      configureCrispInkContext(liveCtx);
-      liveCtx.strokeStyle = currentStroke.color;
-      liveCtx.lineWidth = currentStroke.width;
-      liveCtx.globalAlpha = currentStroke.tool === 'highlighter' ? 0.36 : 1.0;
-      liveCtx.beginPath();
-      liveCtx.moveTo(prevMid.x, prevMid.y);
-
       let movedFar = false;
-      for (const ev of events) {
-        const raw = toModel(ev.clientX, ev.clientY);
-        const rawDist = Math.hypot(raw.x - smoothPt.x, raw.y - smoothPt.y);
-        if (rawDist < 0.6) continue;
 
-        const alpha = clamp(0.32 + (rawDist - 0.6) * 0.048, 0.32, 0.75);
+      for (const ev of events) {
+        const raw = toPageCoord(ev.clientX, ev.clientY);
+        const rawDist = Math.hypot(raw.x - smoothPt.x, raw.y - smoothPt.y);
+        if (rawDist < 0.45) continue;
+
+        const alpha = clamp(0.32 + (rawDist - 0.45) * 0.055, 0.32, 0.78);
         const nx = smoothPt.x + alpha * (raw.x - smoothPt.x);
         const ny = smoothPt.y + alpha * (raw.y - smoothPt.y);
 
         const last = currentStroke.points[currentStroke.points.length - 1];
         const segDist = Math.hypot(nx - last.x, ny - last.y);
-        if (segDist < 0.85) continue;
-        if (segDist > 1.8) movedFar = true;
+        if (segDist < 0.6) continue;
+        if (segDist > 1.5) movedFar = true;
 
-        const mid = { x: (last.x + nx) * 0.5, y: (last.y + ny) * 0.5 };
-        liveCtx.quadraticCurveTo(last.x, last.y, mid.x, mid.y);
-        prevMid = mid;
         smoothPt = { x: nx, y: ny };
         currentStroke.points.push({ x: nx, y: ny });
       }
-      liveCtx.stroke();
-      liveCtx.restore();
+
+      scheduleLiveStrokeRender();
 
       if (movedFar) {
         clearTimeout(holdTimer);
@@ -3070,7 +3322,7 @@
           const snapped = recognizeHoldSnapShape(currentStroke, prefs.tool === 'highlighter');
           if (snapped) {
             snappedPreview = snapped;
-            renderSnappedShapePreview(snappedPreview);
+            scheduleLiveStrokeRender();
             showToast('図形にスナップしました');
           }
         }, 450);
@@ -3082,6 +3334,10 @@
       activePointerId = null;
       cachedRect = null;
       clearTimeout(holdTimer);
+      if (liveRafId) {
+        cancelAnimationFrame(liveRafId);
+        liveRafId = null;
+      }
       restoreTouchAction();
       try { live.releasePointerCapture(e.pointerId); } catch (_) {}
       if (state.activeStylusCancelFn === cancelActiveStroke) {
@@ -3110,6 +3366,8 @@
 
       clearLiveCanvas();
       if (snappedPreview) {
+        delete snappedPreview._path2d;
+        delete snappedPreview._bbox;
         pv.pageModel.strokes.push(snappedPreview);
         pushDocHistory(pv.doc);
         syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
@@ -3120,6 +3378,8 @@
       }
 
       if (currentStroke && currentStroke.points.length >= 1) {
+        delete currentStroke._path2d;
+        delete currentStroke._bbox;
         pv.pageModel.strokes.push(currentStroke);
         pushDocHistory(pv.doc);
         syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
@@ -3145,7 +3405,8 @@
 
   function showShapeSnapHandles(pv, shape) {
     commitActiveShapeSnap();
-    const modelH = MODEL_REF_WIDTH * (pv.pageModel.baseHeight / pv.pageModel.baseWidth);
+    const baseW = pv.pageModel.baseWidth;
+    const baseH = pv.pageModel.baseHeight;
 
     const pts = shape.shapeType === 'line'
       ? [
@@ -3161,8 +3422,8 @@
     function positionHandles() {
       pts.forEach((ptDef, idx) => {
         const pos = ptDef.get();
-        handleEls[idx].style.left = `${(pos.x / MODEL_REF_WIDTH) * 100}%`;
-        handleEls[idx].style.top = `${(pos.y / modelH) * 100}%`;
+        handleEls[idx].style.left = `${(pos.x / baseW) * 100}%`;
+        handleEls[idx].style.top = `${(pos.y / baseH) * 100}%`;
       });
     }
 
@@ -3182,8 +3443,8 @@
         if (!dragging) return;
         e.preventDefault();
         const rect = pv.container.getBoundingClientRect();
-        const nx = clamp(((e.clientX - rect.left) / rect.width) * MODEL_REF_WIDTH, 0, MODEL_REF_WIDTH);
-        const ny = clamp(((e.clientY - rect.top) / rect.height) * modelH, 0, modelH);
+        const nx = clamp(((e.clientX - rect.left) / rect.width) * baseW, 0, baseW);
+        const ny = clamp(((e.clientY - rect.top) / rect.height) * baseH, 0, baseH);
         ptDef.set(nx, ny);
         delete shape._path2d;
         delete shape._bbox;
@@ -3208,7 +3469,7 @@
     state.activeShapeSnap = { pv, shape, handles: handleEls };
   }
 
-  // ================= GoodNotes / SwiftUI-Style Freehand Lasso =================
+  // ================= 6. GoodNotes / SwiftUI-Style Lasso Tool =================
   function pointInPolygon(x, y, poly) {
     let inside = false;
     for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
@@ -3272,14 +3533,15 @@
     if (selected.length === 0) return;
 
     const poly = rawPoly.map((p) => ({ x: p.x, y: p.y }));
-    const modelH = MODEL_REF_WIDTH * (pv.pageModel.baseHeight / pv.pageModel.baseWidth);
+    const baseW = pv.pageModel.baseWidth;
+    const baseH = pv.pageModel.baseHeight;
 
     const rootEl = document.createElement('div');
     rootEl.className = 'lasso-overlay-root';
 
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('class', 'lasso-svg-layer');
-    svg.setAttribute('viewBox', `0 0 ${MODEL_REF_WIDTH} ${modelH}`);
+    svg.setAttribute('viewBox', `0 0 ${baseW} ${baseH}`);
 
     const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     pathEl.setAttribute('class', 'lasso-marching-path');
@@ -3321,10 +3583,10 @@
       pathEl.setAttribute('d', buildPolySvgPath(poly));
       const bx = bounds.minX;
       const by = bounds.minY;
-      const bw = Math.max(12, bounds.maxX - bounds.minX);
-      const bh = Math.max(12, bounds.maxY - bounds.minY);
+      const bw = Math.max(10, bounds.maxX - bounds.minX);
+      const bh = Math.max(10, bounds.maxY - bounds.minY);
 
-      const pct = (x, y) => ({ l: `${(x / MODEL_REF_WIDTH) * 100}%`, t: `${(y / modelH) * 100}%` });
+      const pct = (x, y) => ({ l: `${(x / baseW) * 100}%`, t: `${(y / baseH) * 100}%` });
       const nw = pct(bx, by);
       const ne = pct(bx + bw, by);
       const se = pct(bx + bw, by + bh);
@@ -3335,10 +3597,10 @@
       handleMap.se.style.left = se.l; handleMap.se.style.top = se.t;
       handleMap.sw.style.left = sw.l; handleMap.sw.style.top = sw.t;
 
-      const midX = ((bx + bw * 0.5) / MODEL_REF_WIDTH) * 100;
-      const topPct = (by / modelH) * 100;
+      const midX = ((bx + bw * 0.5) / baseW) * 100;
+      const topPct = (by / baseH) * 100;
       actionBar.style.left = `${clamp(midX, 20, 80)}%`;
-      actionBar.style.top = topPct > 12 ? `calc(${topPct}% - 44px)` : `calc(${((by + bh) / modelH) * 100}% + 12px)`;
+      actionBar.style.top = topPct > 12 ? `calc(${topPct}% - 44px)` : `calc(${((by + bh) / baseH) * 100}% + 12px)`;
     }
 
     updateOverlayGeometry();
@@ -3352,8 +3614,8 @@
       moving = true;
       const r = pv.container.getBoundingClientRect();
       moveLast = {
-        x: ((e.clientX - r.left) / r.width) * MODEL_REF_WIDTH,
-        y: ((e.clientY - r.top) / r.height) * modelH,
+        x: ((e.clientX - r.left) / r.width) * baseW,
+        y: ((e.clientY - r.top) / r.height) * baseH,
       };
       try { pathEl.setPointerCapture(e.pointerId); } catch (_) {}
     });
@@ -3362,16 +3624,14 @@
       if (!moving || !moveLast) return;
       e.preventDefault();
       const r = pv.container.getBoundingClientRect();
-      const cx = ((e.clientX - r.left) / r.width) * MODEL_REF_WIDTH;
-      const cy = ((e.clientY - r.top) / r.height) * modelH;
+      const cx = ((e.clientX - r.left) / r.width) * baseW;
+      const cy = ((e.clientY - r.top) / r.height) * baseH;
       const dx = cx - moveLast.x;
       const dy = cy - moveLast.y;
       moveLast = { x: cx, y: cy };
 
-      bounds.minX += dx;
-      bounds.maxX += dx;
-      bounds.minY += dy;
-      bounds.maxY += dy;
+      bounds.minX += dx; bounds.maxX += dx;
+      bounds.minY += dy; bounds.maxY += dy;
       for (const p of poly) { p.x += dx; p.y += dy; }
 
       for (const st of selected) {
@@ -3398,7 +3658,7 @@
     pathEl.addEventListener('pointerup', endMove);
     pathEl.addEventListener('pointercancel', endMove);
 
-    // Proportional corner resize (scales coordinates + stroke widths)
+    // Proportional corner resize
     for (const corner of corners) {
       const hEl = handleMap[corner];
       let resizing = false;
@@ -3420,16 +3680,16 @@
         if (!resizing || !startBounds) return;
         e.preventDefault();
         const r = pv.container.getBoundingClientRect();
-        const mx = ((e.clientX - r.left) / r.width) * MODEL_REF_WIDTH;
-        const my = ((e.clientY - r.top) / r.height) * modelH;
+        const mx = ((e.clientX - r.left) / r.width) * baseW;
+        const my = ((e.clientY - r.top) / r.height) * baseH;
 
         const anchorX = corner.includes('w') ? startBounds.maxX : startBounds.minX;
         const anchorY = corner.includes('n') ? startBounds.maxY : startBounds.minY;
-        const origW = Math.max(10, startBounds.maxX - startBounds.minX);
-        const origH = Math.max(10, startBounds.maxY - startBounds.minY);
+        const origW = Math.max(8, startBounds.maxX - startBounds.minX);
+        const origH = Math.max(8, startBounds.maxY - startBounds.minY);
 
-        const rawScaleX = Math.max(14, Math.abs(mx - anchorX)) / origW;
-        const rawScaleY = Math.max(14, Math.abs(my - anchorY)) / origH;
+        const rawScaleX = Math.max(10, Math.abs(mx - anchorX)) / origW;
+        const rawScaleY = Math.max(10, Math.abs(my - anchorY)) / origH;
         const scale = clamp((rawScaleX + rawScaleY) * 0.5, 0.2, 5.0);
 
         const newW = origW * scale;
@@ -3446,7 +3706,7 @@
 
         selected.forEach((st, idx) => {
           const orig = origStrokes[idx];
-          st.width = Number(clamp((orig.width || 3) * scale, 0.5, 60).toFixed(2));
+          st.width = Number(clamp((orig.width || 2) * scale, 0.5, 48).toFixed(2));
           if (st.kind === 'shape') {
             st.x1 = anchorX + (orig.x1 - anchorX) * scale;
             st.x2 = anchorX + (orig.x2 - anchorX) * scale;
@@ -3479,7 +3739,6 @@
       hEl.addEventListener('pointercancel', endResize);
     }
 
-    // Action Bar buttons
     actionBar.querySelectorAll('[data-lcol]').forEach((btn) => {
       btn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3496,10 +3755,10 @@
         const copy = deepClone({ ...st, _path2d: undefined, _bbox: undefined });
         copy.id = uid('str');
         if (copy.kind === 'shape') {
-          copy.x1 += 18; copy.x2 += 18;
-          copy.y1 += 18; copy.y2 += 18;
+          copy.x1 += 14; copy.x2 += 14;
+          copy.y1 += 14; copy.y2 += 14;
         } else if (copy.points) {
-          copy.points.forEach((p) => { p.x += 18; p.y += 18; });
+          copy.points.forEach((p) => { p.x += 14; p.y += 14; });
         }
         pv.pageModel.strokes.push(copy);
       }
@@ -3527,22 +3786,25 @@
     state.activeLasso = { pv, selected, rootEl };
   }
 
-  // ================= Text Selection, Highlights & Comments =================
+  // ================= 8. Annotations, Replies & Status Management =================
   function renderPageViewAnnotations(pv) {
     const layer = pv.annotLayer;
     if (!layer) return;
     layer.innerHTML = '';
 
     for (const hl of pv.pageModel.highlights) {
-      const hasComment = Boolean(hl.comment && hl.comment.trim());
+      const st = hl.status || 'open';
+      const replyCount = (hl.replies || []).length;
+
       for (const r of hl.rects) {
         const box = document.createElement('div');
-        box.className = `pdf-highlight-box${hasComment ? ' has-comment' : ''}`;
+        box.className = `pdf-highlight-box status-${st}`;
         box.style.left = `${r.x * 100}%`;
         box.style.top = `${r.y * 100}%`;
         box.style.width = `${r.w * 100}%`;
         box.style.height = `${r.h * 100}%`;
         box.title = hl.comment || hl.text || 'ハイライト';
+        // Ignore stylus so Apple Pencil can draw right over highlights unobstructed
         box.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
           e.stopPropagation();
@@ -3550,19 +3812,20 @@
         box.addEventListener('click', (e) => {
           if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
           e.stopPropagation();
-          openEditCommentPopover(pv, hl, e.clientX, e.clientY);
+          openAnnotPopover(pv, hl, e.clientX, e.clientY);
         });
         layer.appendChild(box);
       }
 
-      if ((hasComment || hl.subtype === 'Text' || hl.subtype === 'FreeText') && hl.rects.length > 0) {
+      const showPin = Boolean((hl.comment && hl.comment.trim()) || replyCount > 0 || hl.subtype === 'Text' || hl.subtype === 'FreeText');
+      if (showPin && hl.rects.length > 0) {
         const first = hl.rects[0];
         const pin = document.createElement('div');
-        pin.className = 'pdf-comment-pin';
-        pin.textContent = '💬';
+        pin.className = `pdf-comment-pin status-${st}`;
+        pin.textContent = replyCount > 0 ? `💬${replyCount}` : '💬';
         pin.style.left = `${Math.min(98, (first.x + first.w) * 100)}%`;
         pin.style.top = `${Math.max(2, first.y * 100)}%`;
-        pin.title = hl.comment || 'コメントを表示';
+        pin.title = `${STATUS_META[st].label}: ${hl.comment || 'コメントを表示'}`;
         pin.addEventListener('pointerdown', (e) => {
           if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
           e.stopPropagation();
@@ -3570,7 +3833,7 @@
         pin.addEventListener('click', (e) => {
           if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
           e.stopPropagation();
-          openEditCommentPopover(pv, hl, e.clientX, e.clientY);
+          openAnnotPopover(pv, hl, e.clientX, e.clientY);
         });
         layer.appendChild(pin);
       }
@@ -3580,23 +3843,81 @@
   function closeCommentPopover() {
     document.getElementById('comment-popover').classList.remove('open');
     state.pendingTextSelection = null;
-    state.editingComment = null;
+    state.editingAnnot = null;
   }
 
-  function openEditCommentPopover(pv, hl, clientX, clientY) {
-    state.editingComment = { pv, hl };
+  function renderAnnotPopoverContent() {
+    const pop = document.getElementById('comment-popover');
+    const pills = document.getElementById('cp-status-pills');
+    const quoteEl = document.getElementById('cp-quote');
+    const repliesEl = document.getElementById('cp-replies-list');
+    const delBtn = document.getElementById('cp-delete');
+    const hlOnlyBtn = document.getElementById('cp-highlight-only');
+    const saveBtn = document.getElementById('cp-save');
+    const input = document.getElementById('cp-input');
+
+    if (state.editingAnnot) {
+      const { pv, hl } = state.editingAnnot;
+      const st = hl.status || 'open';
+      document.getElementById('cp-title').textContent = `注釈 (P.${pv.pageModel.pageNumber})`;
+      pills.style.display = 'flex';
+      pills.querySelectorAll('.cp-status-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.st === st);
+      });
+
+      const bodyText = [hl.text ? `「${hl.text}」` : '', hl.comment || ''].filter(Boolean).join('\n');
+      if (bodyText) {
+        quoteEl.style.display = 'block';
+        quoteEl.textContent = bodyText;
+      } else {
+        quoteEl.style.display = 'none';
+      }
+
+      const replies = hl.replies || [];
+      repliesEl.innerHTML = '';
+      if (replies.length > 0) {
+        repliesEl.style.display = 'flex';
+        for (const rep of replies) {
+          const b = document.createElement('div');
+          b.className = 'cp-reply-bubble';
+          b.innerHTML = `
+            <div>${escapeHtml(rep.text)}</div>
+            <div class="cp-reply-time">${formatTimestamp(rep.time)}</div>
+          `;
+          repliesEl.appendChild(b);
+        }
+        repliesEl.scrollTop = repliesEl.scrollHeight;
+      } else {
+        repliesEl.style.display = 'none';
+      }
+
+      delBtn.style.display = hl.isNative ? 'none' : 'inline-flex';
+      hlOnlyBtn.style.display = 'none';
+      saveBtn.textContent = '返信を送信';
+      input.placeholder = '返信を入力...';
+      input.value = '';
+    } else if (state.pendingTextSelection) {
+      document.getElementById('cp-title').textContent = '新規ハイライト・コメント';
+      pills.style.display = 'none';
+      quoteEl.style.display = 'block';
+      quoteEl.textContent = `「${state.pendingTextSelection.text}」`;
+      repliesEl.style.display = 'none';
+      delBtn.style.display = 'none';
+      hlOnlyBtn.style.display = 'inline-flex';
+      saveBtn.textContent = '保存';
+      input.placeholder = 'コメントを入力...';
+      input.value = '';
+    }
+    pop.classList.add('open');
+  }
+
+  function openAnnotPopover(pv, hl, clientX, clientY) {
+    state.editingAnnot = { pv, hl };
     state.pendingTextSelection = null;
     const pop = document.getElementById('comment-popover');
-    const meta = [hl.author, hl.subtype, `P.${pv.pageModel.pageNumber}`].filter(Boolean).join(' · ');
-    document.getElementById('cp-title').textContent = meta ? `コメント (${meta})` : '注釈・コメント編集';
-    document.getElementById('cp-view').style.display = 'none';
-    document.getElementById('cp-edit').style.display = 'block';
-    document.getElementById('cp-highlight-only').style.display = 'none';
-    document.getElementById('cp-delete').style.display = 'inline-flex';
-    document.getElementById('cp-input').value = hl.comment || '';
-    pop.style.left = `${clamp(clientX - 135, 12, window.innerWidth - 285)}px`;
-    pop.style.top = `${clamp(clientY + 12, 96, window.innerHeight - 170)}px`;
-    pop.classList.add('open');
+    pop.style.left = `${clamp(clientX - 155, 12, window.innerWidth - 324)}px`;
+    pop.style.top = `${clamp(clientY + 12, 96, window.innerHeight - 360)}px`;
+    renderAnnotPopoverContent();
   }
 
   document.addEventListener('selectionchange', () => {
@@ -3633,22 +3954,16 @@
     if (rects.length === 0) return;
 
     state.pendingTextSelection = { pv: targetPv, text: sel.toString().trim(), rects };
-    state.editingComment = null;
+    state.editingAnnot = null;
 
     const first = range.getClientRects()[0];
     const pop = document.getElementById('comment-popover');
-    document.getElementById('cp-title').textContent = 'テキスト注釈を追加';
-    document.getElementById('cp-view').style.display = 'none';
-    document.getElementById('cp-edit').style.display = 'block';
-    document.getElementById('cp-highlight-only').style.display = 'inline-flex';
-    document.getElementById('cp-delete').style.display = 'none';
-    document.getElementById('cp-input').value = '';
-    pop.style.left = `${clamp(first.left, 12, window.innerWidth - 285)}px`;
-    pop.style.top = `${clamp(first.bottom + 8, 96, window.innerHeight - 170)}px`;
-    pop.classList.add('open');
+    pop.style.left = `${clamp(first.left, 12, window.innerWidth - 324)}px`;
+    pop.style.top = `${clamp(first.bottom + 8, 96, window.innerHeight - 240)}px`;
+    renderAnnotPopoverContent();
   });
 
-  // ================= CRITICAL FIX 2: Intuitive Native 2-Finger Pinch-Zoom & Pan =================
+  // ================= 2-Finger Pinch-Zoom, Pan & Tap Undo/Redo =================
   function setupViewportGestures(pane) {
     const vp = pane.viewportEl;
     const stage = pane.stageEl;
@@ -3656,7 +3971,6 @@
     vp.addEventListener('pointerdown', () => setActivePane(pane.index));
     vp.addEventListener('scroll', () => scheduleVisiblePagesRender(pane, false), { passive: true });
 
-    // Trackpad / Desktop Ctrl+Wheel Zoom around cursor
     vp.addEventListener('wheel', (e) => {
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
@@ -3671,7 +3985,6 @@
       );
     }, { passive: false });
 
-    // 2-Finger Pinch-Zoom + Simultaneous 2-Finger Pan + 2/3-Finger Tap Undo/Redo
     let pinching = false;
     let pinchWaitAllUp = false;
     let startDist = 0;
@@ -3763,9 +4076,7 @@
           );
         }
         pinchAnchor = null;
-        if (e.touches.length === 1) {
-          pinchWaitAllUp = true;
-        }
+        if (e.touches.length === 1) pinchWaitAllUp = true;
       }
 
       if (e.touches.length === 0) {
@@ -3788,7 +4099,7 @@
     vp.addEventListener('touchcancel', finishPinchOrTap, { passive: true });
   }
 
-  // ================= Split View, Tabs & Sidebar =================
+  // ================= 7 & 9. Split View, Tabs, Sidebar & Overview Modal =================
   function setActivePane(index) {
     state.activePaneIndex = index;
     panes.forEach((p, idx) => p.paneEl.classList.toggle('active-pane', idx === index));
@@ -3820,6 +4131,7 @@
     }
 
     syncPaneSelectors();
+    saveAppMeta();
     panes.forEach((p) => {
       if (!p.paneEl.classList.contains('hidden') && p.docId) {
         p.paneFitWidth = Math.min(860, Math.max(240, p.viewportEl.clientWidth - 36));
@@ -3851,6 +4163,7 @@
       if (!dragging) return;
       dragging = false;
       try { divider.releasePointerCapture(e.pointerId); } catch (_) {}
+      saveAppMeta();
       panes.forEach((p) => {
         if (!p.paneEl.classList.contains('hidden') && p.docId) {
           p.paneFitWidth = Math.min(860, Math.max(240, p.viewportEl.clientWidth - 36));
@@ -3892,6 +4205,7 @@
       `;
       tab.addEventListener('click', () => {
         assignDocToPane(getActivePane(), doc.id);
+        saveAppMeta();
         renderTabsStrip();
         syncPaneSelectors();
       });
@@ -3923,9 +4237,7 @@
         card.addEventListener('click', () => {
           const pane = getActivePane();
           const pv = pane.pageViews[idx];
-          if (pv) {
-            pane.viewportEl.scrollTo({ top: Math.max(0, pv.container.offsetTop - 12), behavior: 'smooth' });
-          }
+          if (pv) pane.viewportEl.scrollTo({ top: Math.max(0, pv.container.offsetTop - 12), behavior: 'smooth' });
         });
         thumbsEl.appendChild(card);
       });
@@ -3945,6 +4257,7 @@
       `;
       item.addEventListener('click', () => {
         assignDocToPane(getActivePane(), d.id);
+        saveAppMeta();
         renderTabsStrip();
         syncPaneSelectors();
       });
@@ -3952,19 +4265,47 @@
     }
 
     annotsEl.innerHTML = '';
+    const filterBar = document.createElement('div');
+    filterBar.className = 'annot-filter-bar';
+    const filters = [
+      { id: 'all', label: 'すべて' },
+      { id: 'open', label: '未対応' },
+      { id: 'review', label: '確認中' },
+      { id: 'resolved', label: '完了' },
+      { id: 'rejected', label: '却下' },
+    ];
+    for (const f of filters) {
+      const chip = document.createElement('button');
+      chip.className = `filter-chip${state.annotFilter === f.id ? ' active' : ''}`;
+      chip.textContent = f.label;
+      chip.addEventListener('click', () => {
+        state.annotFilter = f.id;
+        renderSidebar();
+      });
+      filterBar.appendChild(chip);
+    }
+    annotsEl.appendChild(filterBar);
+
     if (doc) {
       let count = 0;
       doc.pages.forEach((pg, idx) => {
         for (const hl of pg.highlights) {
+          const st = hl.status || 'open';
+          if (state.annotFilter !== 'all' && st !== state.annotFilter) continue;
           count++;
+          const repLen = (hl.replies || []).length;
           const it = document.createElement('div');
           it.className = 'annot-item';
           it.innerHTML = `
             <div class="annot-item-head">
-              <span>ハイライト / コメント</span>
-              <span>P.${idx + 1}</span>
+              <span class="status-tag ${st}">${STATUS_META[st].label}</span>
+              <span style="color:#636366;">P.${idx + 1}</span>
             </div>
             <div class="annot-item-text">${escapeHtml(hl.comment || hl.text || '（ハイライト）')}</div>
+            <div class="annot-item-foot">
+              <span>${hl.isNative ? 'PDF注釈' : '追加注釈'}</span>
+              <span>返信 ${repLen}件</span>
+            </div>
           `;
           it.addEventListener('click', () => {
             const pane = getActivePane();
@@ -3975,14 +4316,17 @@
               void pv.container.offsetWidth;
               pv.container.classList.add('flash-highlight');
               const rect = pane.viewportEl.getBoundingClientRect();
-              openEditCommentPopover(pv, hl, rect.left + rect.width * 0.5, rect.top + 120);
+              openAnnotPopover(pv, hl, rect.left + rect.width * 0.5, rect.top + 120);
             }
           });
           annotsEl.appendChild(it);
         }
       });
       if (count === 0) {
-        annotsEl.innerHTML = '<div style="font-size:12px;color:#8e8e93;text-align:center;margin-top:24px;">テキストツールで本文を選択するとハイライトやコメントを追加できます。</div>';
+        const empty = document.createElement('div');
+        empty.style.cssText = 'font-size:12px;color:#8e8e93;text-align:center;margin-top:24px;';
+        empty.textContent = '該当する注釈はありません。';
+        annotsEl.appendChild(empty);
       }
     }
   }
@@ -3993,7 +4337,6 @@
     });
   }
 
-  // ================= Open PDFs Overview Modal =================
   function renderOverviewModal() {
     const grid = document.getElementById('overview-grid');
     const countEl = document.getElementById('overview-modal-count');
@@ -4007,6 +4350,7 @@
       const inLeft = panes[0].docId === doc.id;
       const inRight = state.splitMode && panes[1].docId === doc.id;
       const inkCount = doc.pages.reduce((acc, p) => acc + p.strokes.length, 0);
+      const annotCount = doc.pages.reduce((acc, p) => acc + p.highlights.length, 0);
       const card = document.createElement('div');
       card.className = `pdf-card${inLeft || inRight ? ' is-active' : ''}`;
       const thumb = doc.thumbUrls.get(0);
@@ -4015,14 +4359,14 @@
         <div class="pdf-card-thumb">
           ${thumb ? `<img src="${thumb}" alt="" />` : '<span style="font-size:12px;color:#8e8e93;">PDF</span>'}
           <div class="pdf-card-badges">
-            ${inLeft ? '<span class="pane-status-tag">左表示中</span>' : ''}
-            ${inRight ? '<span class="pane-status-tag right">右表示中</span>' : ''}
+            ${inLeft ? '<span class="pane-status-tag">左</span>' : ''}
+            ${inRight ? '<span class="pane-status-tag right">右</span>' : ''}
           </div>
           <button class="pdf-card-close" title="閉じる">✕</button>
         </div>
         <div class="pdf-card-info">
           <div class="pdf-card-title">${escapeHtml(doc.name)}</div>
-          <div class="pdf-card-meta"><span>${doc.pages.length} ページ</span><span>手書き ${inkCount}</span></div>
+          <div class="pdf-card-meta"><span>${doc.pages.length}P</span><span>手書き ${inkCount}</span><span>注釈 ${annotCount}</span></div>
         </div>
         <div class="pdf-card-actions">
           <button data-ov="open-left">左で開く</button>
@@ -4038,6 +4382,7 @@
         e.stopPropagation();
         assignDocToPane(panes[0], doc.id);
         setActivePane(0);
+        saveAppMeta();
         renderTabsStrip();
         syncPaneSelectors();
         document.getElementById('pdf-overview-modal').classList.remove('open');
@@ -4047,6 +4392,7 @@
         if (!state.splitMode) toggleSplitMode();
         assignDocToPane(panes[1], doc.id);
         setActivePane(1);
+        saveAppMeta();
         renderTabsStrip();
         syncPaneSelectors();
         document.getElementById('pdf-overview-modal').classList.remove('open');
@@ -4056,7 +4402,7 @@
     }
   }
 
-  // ================= Toolbar & Stroke Presets Sync =================
+  // ================= Toolbar & Stroke Presets UI =================
   function syncToolbarUI() {
     document.body.classList.toggle('mode-text', prefs.tool === 'text');
     document.body.classList.toggle('mode-lasso', prefs.tool === 'lasso');
@@ -4068,6 +4414,9 @@
     document.querySelectorAll('.swatch').forEach((sw) => {
       sw.classList.toggle('active', sw.dataset.color.toLowerCase() === prefs.color.toLowerCase());
     });
+
+    const jpLabels = { auto: 'あ:自動', force: 'あ:強制', standard: 'あ:標準' };
+    document.getElementById('btn-jp-mode').querySelector('span').textContent = jpLabels[prefs.jpMode] || 'あ:自動';
 
     const presetTool = (prefs.tool === 'pen' || prefs.tool === 'highlighter' || prefs.tool === 'eraser')
       ? prefs.tool
@@ -4088,14 +4437,23 @@
     });
   }
 
+  let strokePopoverTool = null;
   function closeStrokePopover() {
-    document.getElementById('stroke-popover').classList.remove('open');
+    const pop = document.getElementById('stroke-popover');
+    if (pop.classList.contains('open')) {
+      pop.classList.remove('open');
+      if (strokePopoverTool) {
+        sortToolPresetsAscending(strokePopoverTool);
+        strokePopoverTool = null;
+      }
+    }
   }
 
   function openStrokePopover() {
     const presetTool = (prefs.tool === 'pen' || prefs.tool === 'highlighter' || prefs.tool === 'eraser')
       ? prefs.tool
       : 'pen';
+    strokePopoverTool = presetTool;
     const w = prefs.presets[presetTool][prefs.activePresetSlot[presetTool]].width;
     const slider = document.getElementById('stroke-slider');
     slider.value = String(w);
@@ -4112,7 +4470,7 @@
     circle.style.background = presetTool === 'eraser' ? '#ff3b30' : prefs.color;
   }
 
-  // ================= PDF Export (pdf-lib) =================
+  // ================= PDF Export (pdf-lib -> <name>_annotated.pdf) =================
   async function exportActivePdf() {
     const doc = getActiveDoc();
     if (!doc) return;
@@ -4142,16 +4500,17 @@
         const [copied] = await outDoc.copyPages(srcDoc, [pgModel.pageIndex]);
         const outPage = outDoc.addPage(copied);
         const { width: pw, height: ph } = outPage.getSize();
-        const modelH = MODEL_REF_WIDTH * (pgModel.baseHeight / pgModel.baseWidth);
+        const scaleX = pw / pgModel.baseWidth;
+        const scaleY = ph / pgModel.baseHeight;
 
         const toPdf = (mx, my) => ({
-          x: (mx / MODEL_REF_WIDTH) * pw,
-          y: (1 - my / modelH) * ph,
+          x: mx * scaleX,
+          y: ph - my * scaleY,
         });
 
         for (const st of pgModel.strokes) {
           const col = hexRgb(st.color);
-          const thick = Math.max(0.8, (st.width / MODEL_REF_WIDTH) * pw);
+          const thick = Math.max(0.6, st.width * scaleX);
           const alpha = st.tool === 'highlighter' ? 0.34 : 1.0;
 
           if (st.kind === 'shape') {
@@ -4190,6 +4549,7 @@
         }
 
         for (const hl of pgModel.highlights) {
+          if (hl.isNative) continue;
           for (const r of hl.rects) {
             outPage.drawRectangle({
               x: r.x * pw,
@@ -4200,7 +4560,12 @@
               opacity: 0.35,
             });
           }
-          if (hl.comment && hl.rects.length > 0) {
+          const fullText = [
+            hl.comment || '',
+            ...(hl.replies || []).map((rep) => `[${formatTimestamp(rep.time)}] ${rep.text}`),
+          ].filter(Boolean).join('\n');
+
+          if (fullText && hl.rects.length > 0) {
             const first = hl.rects[0];
             const px = first.x * pw;
             const py = (1 - first.y) * ph;
@@ -4208,7 +4573,7 @@
               Type: PDFName.of('Annot'),
               Subtype: PDFName.of('Text'),
               Rect: [PDFNumber.of(px), PDFNumber.of(py - 16), PDFNumber.of(px + 16), PDFNumber.of(py)],
-              Contents: PDFHexString.of(utf16Hex(hl.comment)),
+              Contents: PDFHexString.of(utf16Hex(fullText)),
               T: PDFHexString.of(utf16Hex('PDF Studio')),
               C: [PDFNumber.of(1), PDFNumber.of(0.82), PDFNumber.of(0.1)],
               F: PDFNumber.of(4),
@@ -4225,7 +4590,8 @@
       }
 
       const savedBytes = await outDoc.save();
-      const outName = doc.name.toLowerCase().endsWith('.pdf') ? doc.name : `${doc.name}.pdf`;
+      const baseName = doc.name.replace(/\.pdf$/i, '');
+      const outName = `${baseName}_annotated.pdf`;
       const blob = new Blob([savedBytes], { type: 'application/pdf' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -4289,6 +4655,7 @@
     panes.forEach((pane) => {
       pane.selectEl.addEventListener('change', (e) => {
         assignDocToPane(pane, e.target.value);
+        saveAppMeta();
         renderTabsStrip();
       });
       pane.viewportEl.addEventListener('dragover', (e) => e.preventDefault());
@@ -4304,11 +4671,11 @@
     });
 
     document.getElementById('btn-jp-mode').addEventListener('click', () => {
-      const order = ['auto', 'force', 'standard'];
-      const labels = { auto: 'あ:自動', force: 'あ:強制', standard: 'あ:標準' };
+      const order = ['auto', 'standard', 'force'];
       const names = { auto: '日本語自動補完', force: '日本語強制描画', standard: '標準PDF.jsのみ' };
       prefs.jpMode = order[(order.indexOf(prefs.jpMode) + 1) % order.length];
-      document.getElementById('btn-jp-mode').querySelector('span').textContent = labels[prefs.jpMode];
+      savePrefs();
+      syncToolbarUI();
       panes.forEach((p) => {
         p.pageViews.forEach((pv) => {
           pv.renderedKey = '';
@@ -4344,6 +4711,7 @@
         closeCommentPopover();
         hideEraserReticle(false);
         prefs.tool = btn.dataset.tool;
+        savePrefs();
         syncToolbarUI();
       });
     });
@@ -4351,6 +4719,7 @@
     document.querySelectorAll('.swatch').forEach((sw) => {
       sw.addEventListener('click', () => {
         prefs.color = sw.dataset.color;
+        savePrefs();
         syncToolbarUI();
       });
     });
@@ -4367,23 +4736,29 @@
           else openStrokePopover();
         } else {
           prefs.activePresetSlot[presetTool] = slot;
+          savePrefs();
           closeStrokePopover();
           syncToolbarUI();
         }
       });
     });
 
-    document.getElementById('stroke-slider').addEventListener('input', (e) => {
+    const strokeSlider = document.getElementById('stroke-slider');
+    strokeSlider.addEventListener('input', (e) => {
       const val = parseFloat(e.target.value);
-      const presetTool = (prefs.tool === 'pen' || prefs.tool === 'highlighter' || prefs.tool === 'eraser')
-        ? prefs.tool
-        : 'pen';
+      const presetTool = strokePopoverTool || 'pen';
       setCurrentStrokeWidth(val);
       updateStrokePreview(val, presetTool);
       syncToolbarUI();
     });
 
-    // Auto-dismiss stroke popover & comment popover when touching anywhere outside (including PDF pages)
+    const onSliderCommit = () => {
+      if (strokePopoverTool) sortToolPresetsAscending(strokePopoverTool);
+    };
+    strokeSlider.addEventListener('change', onSliderCommit);
+    strokeSlider.addEventListener('pointerup', onSliderCommit);
+
+    // Dismiss popovers on outside tap (finger or stylus)
     const handleOutsideDismiss = (e) => {
       const target = e.target;
       if (!target || typeof target.closest !== 'function') return;
@@ -4405,12 +4780,34 @@
     window.addEventListener('touchstart', handleOutsideDismiss, { capture: true, passive: true });
     window.addEventListener('pointerdown', handleOutsideDismiss, { capture: true, passive: true });
 
-    // Comment Popover actions
+    // Comment Popover Status & Reply Actions
     document.getElementById('cp-close').addEventListener('click', closeCommentPopover);
+
+    document.querySelectorAll('.cp-status-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!state.editingAnnot) return;
+        const { pv, hl } = state.editingAnnot;
+        hl.status = btn.dataset.st;
+        pushDocHistory(pv.doc);
+        syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
+        renderSidebar();
+        renderAnnotPopoverContent();
+        showToast(`ステータスを「${STATUS_META[hl.status].label}」に変更しました`);
+      });
+    });
+
     document.getElementById('cp-highlight-only').addEventListener('click', () => {
       if (!state.pendingTextSelection) return;
       const { pv, text, rects } = state.pendingTextSelection;
-      pv.pageModel.highlights.push({ id: uid('hl'), text, rects, comment: '' });
+      pv.pageModel.highlights.push({
+        id: uid('hl'),
+        text,
+        rects,
+        comment: '',
+        status: 'open',
+        replies: [],
+        isNative: false,
+      });
       pushDocHistory(pv.doc);
       syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
       renderSidebar();
@@ -4420,30 +4817,41 @@
     });
 
     document.getElementById('cp-save').addEventListener('click', () => {
-      const comment = document.getElementById('cp-input').value.trim();
+      const textVal = document.getElementById('cp-input').value.trim();
       if (state.pendingTextSelection) {
         const { pv, text, rects } = state.pendingTextSelection;
-        pv.pageModel.highlights.push({ id: uid('hl'), text, rects, comment });
+        pv.pageModel.highlights.push({
+          id: uid('hl'),
+          text,
+          rects,
+          comment: textVal,
+          status: 'open',
+          replies: [],
+          isNative: false,
+        });
         pushDocHistory(pv.doc);
         syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
         renderSidebar();
         window.getSelection().removeAllRanges();
         closeCommentPopover();
         showToast('コメント付きハイライトを保存しました');
-      } else if (state.editingComment) {
-        const { pv, hl } = state.editingComment;
-        hl.comment = comment;
+      } else if (state.editingAnnot) {
+        if (!textVal) return;
+        const { pv, hl } = state.editingAnnot;
+        if (!Array.isArray(hl.replies)) hl.replies = [];
+        hl.replies.push({ id: uid('rep'), text: textVal, time: Date.now() });
         pushDocHistory(pv.doc);
         syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
         renderSidebar();
-        closeCommentPopover();
-        showToast('コメントを更新しました');
+        renderAnnotPopoverContent();
+        showToast('返信を追加しました');
       }
     });
 
     document.getElementById('cp-delete').addEventListener('click', () => {
-      if (!state.editingComment) return;
-      const { pv, hl } = state.editingComment;
+      if (!state.editingAnnot) return;
+      const { pv, hl } = state.editingAnnot;
+      if (hl.isNative) return;
       pv.pageModel.highlights = pv.pageModel.highlights.filter((h) => h.id !== hl.id);
       pushDocHistory(pv.doc);
       syncDocAcrossAllPanes(pv.doc.id, pv.pageModel.pageIndex);
@@ -4460,10 +4868,39 @@
 
   // ================= Bootstrap =================
   window.addEventListener('load', async () => {
+    await loadPrefs();
     bindUI();
+
     try {
-      const sampleBytes = await createSamplePdfBytes();
-      await openPdfFromBytes(sampleBytes, 'PDF Studio Pro ガイド.pdf');
+      const meta = await idbGet('meta', 'workspace_meta');
+      if (meta && Array.isArray(meta.docIds) && meta.docIds.length > 0) {
+        for (const id of meta.docIds) {
+          const rec = await idbGet('pdfs', id);
+          if (rec && rec.bytes) {
+            await openPdfFromBytes(rec.bytes, rec.name, rec.id, true);
+          }
+        }
+      }
+
+      if (state.docs.length === 0) {
+        const sampleBytes = await createSamplePdfBytes();
+        await openPdfFromBytes(sampleBytes, 'PDF Studio Pro ガイド.pdf');
+      } else {
+        const leftId = (meta && meta.paneDocs && meta.paneDocs[0] && getDocById(meta.paneDocs[0]))
+          ? meta.paneDocs[0]
+          : state.docs[0].id;
+        assignDocToPane(panes[0], leftId);
+        if (meta && meta.splitMode) {
+          state.splitRatio = clamp(meta.splitRatio || 0.5, 0.25, 0.75);
+          toggleSplitMode();
+          const rightId = (meta.paneDocs && meta.paneDocs[1] && getDocById(meta.paneDocs[1]))
+            ? meta.paneDocs[1]
+            : leftId;
+          assignDocToPane(panes[1], rightId);
+        }
+        renderTabsStrip();
+        syncPaneSelectors();
+      }
     } catch (_) {
       showToast('PDF初期化中にエラーが発生しました');
     }
