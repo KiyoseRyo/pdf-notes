@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="PDF Studio" />
+  <meta name="apple-mobile-web-app-title" content="PDF Studio Pro" />
   <title>PDF Studio Pro Web</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
@@ -18,6 +18,7 @@
       --capsule: rgba(118, 118, 128, 0.12);
       --accent: #007aff;
       --accent-soft: rgba(0, 122, 255, 0.13);
+      --cyan: #00c7be;
       --danger: #ff3b30;
       --st-open: #ff9f0a;
       --st-review: #007aff;
@@ -82,12 +83,31 @@
     .h-row-1 { height: var(--r1-h); border-bottom: 0.5px solid rgba(60,60,67,0.1); }
     .h-row-2 { height: var(--r2-h); justify-content: space-between; }
 
-    .grp { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      padding-right: 4px;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      background: linear-gradient(135deg, #007aff, #00c7be);
+      display: inline-block;
+    }
+
+    .grp { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .grp-center { margin: 0 auto; }
 
     .tabs-bar {
       flex: 1;
-      min-width: 80px;
+      min-width: 72px;
       display: flex;
       align-items: center;
       gap: 5px;
@@ -98,7 +118,7 @@
 
     .pdf-tab {
       flex-shrink: 0;
-      max-width: 185px;
+      max-width: 175px;
       height: 30px;
       padding: 0 7px 0 10px;
       border-radius: 9px;
@@ -251,10 +271,34 @@
       cursor: pointer;
       padding: 0;
       transition: transform 0.12s;
+      flex-shrink: 0;
     }
     .swatch.active {
       transform: scale(1.18);
       box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent);
+    }
+    .custom-color-wrap {
+      position: relative;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      background: conic-gradient(#ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
+      border: 1.5px solid rgba(0,0,0,0.16);
+      overflow: hidden;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .custom-color-wrap.active {
+      transform: scale(1.18);
+      box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent);
+    }
+    #custom-color-input {
+      position: absolute;
+      inset: -6px;
+      width: 32px;
+      height: 32px;
+      opacity: 0;
+      cursor: pointer;
     }
 
     .preset-strip {
@@ -290,7 +334,7 @@
     }
     .preset-dot { border-radius: 50%; display: inline-block; flex-shrink: 0; }
 
-    /* ===== Popovers, Toast, Text Selection Bar, Eraser Reticle ===== */
+    /* ===== Popovers, Snap Pill, Toast, Text Bar, Eraser Cursor ===== */
     #stroke-popover {
       position: fixed;
       top: calc(var(--safe-t) + var(--r1-h) + var(--r2-h) + 8px);
@@ -319,6 +363,33 @@
       justify-content: center;
     }
     #stroke-preview-dot { border-radius: 50%; }
+
+    #snap-pill {
+      position: fixed;
+      top: calc(var(--safe-t) + var(--r1-h) + var(--r2-h) + 12px);
+      left: 50%;
+      transform: translate(-50%, -8px) scale(0.95);
+      z-index: 390;
+      background: rgba(18, 22, 30, 0.9);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      color: #fff;
+      border: 1px solid rgba(0, 199, 190, 0.55);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      box-shadow: 0 6px 20px rgba(0, 122, 255, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.14s ease, transform 0.14s ease;
+      white-space: nowrap;
+    }
+    #snap-pill.show {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
 
     #toast {
       position: fixed;
@@ -383,7 +454,6 @@
     .tsb-btn.primary { background: var(--accent-soft); color: var(--accent); }
     .tsb-btn.hl { background: rgba(255,214,10,0.32); color: #8a6400; }
 
-    /* Lightweight Red-Circle Eraser Cursor (no box-shadow) */
     #eraser-cursor {
       position: fixed;
       top: 0;
@@ -579,9 +649,9 @@
     .empty-state {
       margin: auto;
       padding: 32px 24px;
-      max-width: 380px;
+      max-width: 400px;
       text-align: center;
-      background: rgba(255,255,255,0.88);
+      background: rgba(255,255,255,0.92);
       border-radius: 18px;
       box-shadow: var(--shadow-sm);
     }
@@ -951,30 +1021,30 @@
 <div id="app">
   <!-- ===== 2-Row Fixed Header ===== -->
   <header id="header">
-    <!-- Row 1: Sidebar, List, +PDF, Tabs, Export -->
+    <!-- Row 1: Brand Title, Sidebar, Opened PDFs Modal, Open PDF, Tabs, Undo/Redo, Export -->
     <div class="h-row h-row-1">
-      <button class="icon-btn" id="btn-sidebar" title="サイドバー切替" aria-label="サイドバー切替">
+      <div class="brand-title" title="PDF Studio Pro Web">
+        <span class="brand-dot"></span>
+        <span>PDF Studio Pro</span>
+      </div>
+
+      <button class="icon-btn" id="btn-sidebar" title="サイドバー切替（サムネイル・コメント）" aria-label="サイドバー切替">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="3"></rect>
           <line x1="9" y1="4" x2="9" y2="20"></line>
         </svg>
       </button>
 
+      <button class="pill-btn primary" id="btn-add-pdf" title="PDFファイルを開く">＋ PDF</button>
+      <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden />
+
       <button class="pill-btn" id="btn-list" title="開いているPDF一覧">
         <span>一覧</span>
         <span class="badge" id="open-count">0</span>
       </button>
 
-      <button class="pill-btn primary" id="btn-add-pdf" title="PDFファイルを開く">＋ PDF</button>
-      <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden />
-
       <div class="tabs-bar" id="tabs-bar"></div>
 
-      <button class="pill-btn" id="btn-export" title="注釈付きPDFを書き出し">書き出し</button>
-    </div>
-
-    <!-- Row 2: Undo/Redo, 5 Icon Tools, Colors, 3 Presets, Split/Page/JP -->
-    <div class="h-row h-row-2">
       <div class="grp">
         <button class="icon-btn" id="btn-undo" title="取り消す" aria-label="取り消す" disabled>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -988,30 +1058,20 @@
             <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path>
           </svg>
         </button>
+        <button class="pill-btn" id="btn-export" title="注釈付きPDFを書き出し">書き出し</button>
       </div>
+    </div>
 
+    <!-- Row 2: 5 Icon-Only Tools, Color Swatches + Custom Color, 3 Thickness Presets, Split / Page / JP -->
+    <div class="h-row h-row-2">
       <div class="grp grp-center">
         <div class="tool-capsule" role="tablist">
-          <button class="tool-btn" data-tool="text" title="テキスト選択・コピー・コメント" aria-label="テキスト選択">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="4 7 4 4 20 4 20 7"></polyline>
-              <line x1="9" y1="20" x2="15" y2="20"></line>
-              <line x1="12" y1="4" x2="12" y2="20"></line>
-            </svg>
-          </button>
-          <button class="tool-btn" data-tool="lasso" title="投げ縄ツール（囲んで移動・拡大縮小・編集）" aria-label="投げ縄ツール">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="13" cy="9.5" rx="7.5" ry="5" transform="rotate(-16 13 9.5)" stroke-dasharray="3.2 2.4"></ellipse>
-              <circle cx="8" cy="14.5" r="1.6" fill="currentColor" stroke="none"></circle>
-              <path d="M7.8 15.6c-1.8 1.5-2.6 3.5-1.1 5.1 1.2 1.2 3.3 0.7 4.4-0.6"></path>
-            </svg>
-          </button>
-          <button class="tool-btn active" data-tool="pen" title="ペン" aria-label="ペン">
+          <button class="tool-btn active" data-tool="pen" title="ペン（長押しで直線・平行・図形スナップ）" aria-label="ペン">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
             </svg>
           </button>
-          <button class="tool-btn" data-tool="highlighter" title="蛍光ペン" aria-label="蛍光ペン">
+          <button class="tool-btn" data-tool="highlighter" title="蛍光ペン（長押しで直線・平行スナップ）" aria-label="蛍光ペン">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m9 11-6 6v3h9l3-3"></path>
               <path d="m22 12-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4"></path>
@@ -1023,6 +1083,20 @@
               <path d="M22 21H7"></path>
             </svg>
           </button>
+          <button class="tool-btn" data-tool="lasso" title="投げ縄ツール" aria-label="投げ縄ツール">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="13" cy="9.5" rx="7.5" ry="5" transform="rotate(-16 13 9.5)" stroke-dasharray="3.2 2.4"></ellipse>
+              <circle cx="8" cy="14.5" r="1.6" fill="currentColor" stroke="none"></circle>
+              <path d="M7.8 15.6c-1.8 1.5-2.6 3.5-1.1 5.1 1.2 1.2 3.3 0.7 4.4-0.6"></path>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="text" title="テキスト選択・コピー・コメント" aria-label="テキスト選択">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 7 4 4 20 4 20 7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </button>
         </div>
 
         <div class="color-strip">
@@ -1031,6 +1105,9 @@
           <button class="swatch" data-color="#ff3b30" style="background:#ff3b30" title="赤"></button>
           <button class="swatch" data-color="#34c759" style="background:#34c759" title="緑"></button>
           <button class="swatch" data-color="#ffcc00" style="background:#ffcc00" title="黄"></button>
+          <label class="custom-color-wrap" id="custom-color-wrap" title="カスタムカラー">
+            <input type="color" id="custom-color-input" value="#af52de" aria-label="カスタムカラー" />
+          </label>
         </div>
 
         <div class="preset-strip" title="選択中を再タップで太さ調整">
@@ -1043,7 +1120,7 @@
       <div class="grp">
         <button class="pill-btn" id="btn-split" title="2画面分割切替">2画面</button>
         <div class="page-pill" id="page-counter">0 / 0</div>
-        <button class="pill-btn" id="btn-jp" title="日本語補完モード切替">日本語:自動</button>
+        <button class="pill-btn" id="btn-jp" title="日本語表示モード切替">日本語:自動</button>
       </div>
     </div>
   </header>
@@ -1059,6 +1136,9 @@
       <input type="range" id="stroke-slider" min="0.5" max="48" step="0.5" value="2.5" style="width:168px;accent-color:#007aff;" />
     </div>
   </div>
+
+  <!-- Hold-to-Snap Live Pill -->
+  <div id="snap-pill">∥ 平行スナップ</div>
 
   <!-- Text Selection Action Bar -->
   <div id="text-selection-bar">
@@ -1154,7 +1234,7 @@
 (() => {
   'use strict';
 
-  // ===== Safe Sandbox Wrappers (Zero SecurityError) =====
+  // ===== Safe Sandbox Wrappers (Zero SecurityError in iframes & iPad Safari) =====
   const memLS = new Map();
   const safeStorage = {
     get(key) {
@@ -1172,7 +1252,7 @@
     dbPromise = new Promise((resolve) => {
       try {
         if (!window.indexedDB) return resolve(null);
-        const req = window.indexedDB.open('PDFStudioProWeb_v4', 1);
+        const req = window.indexedDB.open('PDFStudioProWeb_v5', 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'id' });
@@ -1229,7 +1309,9 @@
     } catch (_) {}
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('テキストをコピーしました')).catch(() => showToast('コピーに失敗しました'));
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('テキストをコピーしました'))
+          .catch(() => showToast('コピーに失敗しました'));
         return;
       }
     } catch (_) {}
@@ -1243,13 +1325,15 @@
 
   // ===== Constants & Helpers =====
   const MAX_BASE_DIM = 1800;
-  const MAX_HD_DIM = 2000;
-  const MAX_INK_DIM = 2048;
+  const MAX_HD_DIM = 2048;
+  const MAX_INK_DIM = 2400; // Retina up to 2.5x, max side 2400px for crisp thin strokes
   const MAX_LASSO_DIM = 1024;
   const MAX_UNDO = 35;
   const MIN_ZOOM = 0.5;
   const MAX_ZOOM = 4.5;
-  const PREFS_KEY = 'pdf_studio_prefs_v4';
+  const HOLD_SNAP_MS = 420;
+  const HOLD_STILL_PX = 6;
+  const PREFS_KEY = 'pdf_studio_prefs_v5';
   const STATUS_MAP = {
     open: { label: '未対応', cls: 'open' },
     review: { label: '確認中', cls: 'review' },
@@ -1274,6 +1358,8 @@
       tool: s.tool,
       color: s.color,
       width: s.width,
+      shapeType: s.shapeType || null,
+      shapeMeta: s.shapeMeta ? JSON.parse(JSON.stringify(s.shapeMeta)) : null,
       points: (s.points || []).map((pt) => ({ x: pt.x, y: pt.y })),
     };
   }
@@ -1299,17 +1385,27 @@
     toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
   }
 
+  const snapPillEl = document.getElementById('snap-pill');
+  function showSnapPill(label) {
+    if (!label) return hideSnapPill();
+    snapPillEl.textContent = label;
+    snapPillEl.classList.add('show');
+  }
+  function hideSnapPill() {
+    snapPillEl.classList.remove('show');
+  }
+
   // ===== Preferences & Auto-Sort Thickness Presets =====
   const prefs = {
     tool: 'pen',
     color: '#1c1c1e',
     jpMode: 'auto',
     presets: {
-      pen: [1.5, 3.0, 6.0],
+      pen: [1.5, 2.5, 5.0],
       highlighter: [12.0, 20.0, 30.0],
       eraser: [14.0, 28.0, 44.0],
     },
-    activeSlot: { pen: 1, highlighter: 1, eraser: 1 },
+    activeSlot: { pen: 0, highlighter: 1, eraser: 1 },
   };
 
   function loadPrefs() {
@@ -1460,7 +1556,7 @@
     document.getElementById('btn-redo').disabled = !doc || doc.historyIdx >= doc.history.length - 1;
   }
 
-  // ===== Built-in Sample PDF Generator (PDFLib + Minimal Raw Fallback) =====
+  // ===== Built-in Sample PDF Generator =====
   async function generateSamplePdfBytes() {
     if (window.PDFLib) {
       try {
@@ -1472,20 +1568,19 @@
         const p1 = pdf.addPage([595, 842]);
         p1.drawRectangle({ x: 40, y: 740, width: 515, height: 64, color: rgb(0.94, 0.96, 1), borderColor: rgb(0.78, 0.85, 0.98), borderWidth: 1 });
         p1.drawText('PDF Studio Pro Web - Sample Document', { x: 56, y: 778, size: 17, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p1.drawText('Page 1 / 2  |  iPad & Desktop Annotation Workspace', { x: 56, y: 754, size: 10.5, font, color: rgb(0.38, 0.42, 0.48) });
+        p1.drawText('Page 1 / 2  |  GoodNotes-Style Thin Ink & Parallel Shape Snapping', { x: 56, y: 754, size: 10.5, font, color: rgb(0.38, 0.42, 0.48) });
 
         const lines1 = [
-          '1. Text Selection, Copy & Comment Threads:',
-          '   Switch to the Text tool (T icon) to select any sentence on this page.',
-          '   Use the bottom action bar to Copy, Highlight, or add a Comment with status.',
+          '1. Ultra-Smooth GoodNotes-Style Thin Pen:',
+          '   Write fine notes or Kanji with One-Euro tremor filtering + Catmull-Rom',
+          '   cubic Bezier spline interpolation at crisp Retina resolution.',
           '',
-          '2. Smooth Uniform-Width Ink & Apple Pencil:',
-          '   Draw with the Pen or Highlighter. Diagonal strokes maintain uniform thickness',
-          '   via single-scale Path2D caching and quadratic Bezier smoothing.',
+          '2. Hold-to-Snap Shapes & Parallel Line Snapping:',
+          '   Draw a line, circle, rectangle, or triangle and hold still for 0.4s.',
+          '   Draw a second line near the same angle to snap parallel with a cyan guide!',
           '',
-          '3. GoodNotes-Style Lasso & Lightweight Eraser:',
-          '   Encircle strokes with the Lasso tool to move, resize from 4 corners, recolor,',
-          '   duplicate, or delete smoothly without memory spikes.',
+          '3. Text Selection, Copy & Threaded Status Comments:',
+          '   Select the Text tool (T) to highlight, copy, or add status comments.',
         ];
         let y = 700;
         for (const ln of lines1) {
@@ -1493,9 +1588,13 @@
           y -= 22;
         }
 
+        // Reference slanted guide line on Page 1 for immediate parallel snapping test
+        p1.drawLine({ start: { x: 64, y: 390 }, end: { x: 420, y: 455 }, thickness: 1.2, color: rgb(0.65, 0.72, 0.85) });
+        p1.drawText('Practice drawing a parallel line below this slanted reference line:', { x: 64, y: 370, size: 10, font, color: rgb(0.45, 0.48, 0.55) });
+
         const p2 = pdf.addPage([595, 842]);
-        p2.drawText('Page 2 / 2 - Sketch & Practice Sheet', { x: 48, y: 780, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p2.drawText('Try zooming in (pinch or Ctrl+Wheel) to test HD overlay rendering.', { x: 48, y: 752, size: 11, font, color: rgb(0.35, 0.38, 0.42) });
+        p2.drawText('Page 2 / 2 - Diagram & Shape Snapping Canvas', { x: 48, y: 780, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
+        p2.drawText('Hold after drawing lines, circles, rectangles, or triangles to snap.', { x: 48, y: 752, size: 11, font, color: rgb(0.35, 0.38, 0.42) });
         p2.drawRectangle({ x: 48, y: 120, width: 499, height: 600, color: rgb(0.995, 0.996, 1), borderColor: rgb(0.84, 0.87, 0.92), borderWidth: 1 });
         for (let gy = 160; gy < 720; gy += 32) {
           p2.drawLine({ start: { x: 48, y: gy }, end: { x: 547, y: gy }, thickness: 0.4, color: rgb(0.9, 0.92, 0.96) });
@@ -1504,7 +1603,6 @@
       } catch (_) {}
     }
 
-    // Minimal valid 1-page PDF fallback if PDFLib CDN is unavailable
     const raw = `%PDF-1.4
 1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
 2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj
@@ -1668,7 +1766,45 @@ startxref
     if (document.getElementById('list-modal').classList.contains('open')) renderListModal();
   }
 
-  // ===== Uniform-Width Ink Engine (Path2D Cache + Quadratic Bezier) =====
+  // ===== 1. GoodNotes-Style Thin Ink Engine (One-Euro Filter + Catmull-Rom Cubic Bezier) =====
+  class OneEuro2D {
+    constructor(minCutoff = 1.6, beta = 0.035, dCutoff = 1.0) {
+      this.minCutoff = minCutoff;
+      this.beta = beta;
+      this.dCutoff = dCutoff;
+      this.xPrev = null;
+      this.yPrev = null;
+      this.dxPrev = 0;
+      this.dyPrev = 0;
+      this.tPrev = null;
+    }
+    alpha(cutoff, dt) {
+      const tau = 1.0 / (2 * Math.PI * cutoff);
+      return 1.0 / (1.0 + tau / Math.max(1e-4, dt));
+    }
+    filter(x, y, tMs) {
+      if (this.tPrev === null) {
+        this.xPrev = x; this.yPrev = y; this.tPrev = tMs;
+        return { x, y };
+      }
+      const dt = clamp((tMs - this.tPrev) / 1000, 0.001, 0.05);
+      this.tPrev = tMs;
+      const dx = (x - this.xPrev) / dt;
+      const dy = (y - this.yPrev) / dt;
+      const ad = this.alpha(this.dCutoff, dt);
+      const edx = this.dxPrev + ad * (dx - this.dxPrev);
+      const edy = this.dyPrev + ad * (dy - this.dyPrev);
+      this.dxPrev = edx;
+      this.dyPrev = edy;
+      const speed = Math.hypot(edx, edy);
+      const cutoff = this.minCutoff + this.beta * speed;
+      const a = this.alpha(cutoff, dt);
+      this.xPrev = this.xPrev + a * (x - this.xPrev);
+      this.yPrev = this.yPrev + a * (y - this.yPrev);
+      return { x: this.xPrev, y: this.yPrev };
+    }
+  }
+
   function setupInkCtx(ctx) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -1678,7 +1814,7 @@ startxref
   }
 
   function cappedInkSize(cssW, cssH) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     let w = Math.max(1, Math.round(cssW * dpr));
     let h = Math.max(1, Math.round(cssH * dpr));
     if (w > MAX_INK_DIM || h > MAX_INK_DIM) {
@@ -1691,7 +1827,7 @@ startxref
 
   function getStrokeBBox(s) {
     if (s._bbox) return s._bbox;
-    const pad = (s.width || 2) * 0.5;
+    const pad = (s.width || 2) * 0.55;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const p of (s.points || [])) {
       if (p.x < minX) minX = p.x;
@@ -1704,23 +1840,57 @@ startxref
     return s._bbox;
   }
 
+  // Catmull-Rom to Cubic Bezier spline interpolation for freehand strokes, crisp geometry for snapped shapes
   function getStrokePath(s, force = false) {
     if (s._path && !force) return s._path;
     const p2d = new Path2D();
     const pts = s.points || [];
+
+    if (s.shapeType === 'line' && pts.length >= 2) {
+      p2d.moveTo(pts[0].x, pts[0].y);
+      p2d.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      s._path = p2d;
+      return p2d;
+    }
+
+    if (s.shapeType === 'ellipse' && s.shapeMeta) {
+      const { cx, cy, rx, ry, rot = 0 } = s.shapeMeta;
+      p2d.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), rot, 0, Math.PI * 2);
+      s._path = p2d;
+      return p2d;
+    }
+
+    if ((s.shapeType === 'rect' || s.shapeType === 'triangle') && s.shapeMeta && Array.isArray(s.shapeMeta.corners)) {
+      const c = s.shapeMeta.corners;
+      if (c.length >= 3) {
+        p2d.moveTo(c[0].x, c[0].y);
+        for (let i = 1; i < c.length; i++) p2d.lineTo(c[i].x, c[i].y);
+        p2d.closePath();
+        s._path = p2d;
+        return p2d;
+      }
+    }
+
     if (pts.length === 1) {
-      p2d.arc(pts[0].x, pts[0].y, Math.max(0.4, (s.width || 2) * 0.5), 0, Math.PI * 2);
+      p2d.arc(pts[0].x, pts[0].y, Math.max(0.45, (s.width || 2) * 0.5), 0, Math.PI * 2);
     } else if (pts.length === 2) {
       p2d.moveTo(pts[0].x, pts[0].y);
       p2d.lineTo(pts[1].x, pts[1].y);
     } else if (pts.length > 2) {
+      // Catmull-Rom spline converted to Cubic Bezier segments (tension = 0.5)
       p2d.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length - 1; i++) {
-        const mx = (pts[i].x + pts[i + 1].x) * 0.5;
-        const my = (pts[i].y + pts[i + 1].y) * 0.5;
-        p2d.quadraticCurveTo(pts[i].x, pts[i].y, mx, my);
+      const n = pts.length;
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(n - 1, i + 2)];
+        const cp1x = p1.x + (p2.x - p0.x) / 6;
+        const cp1y = p1.y + (p2.y - p0.y) / 6;
+        const cp2x = p2.x - (p3.x - p1.x) / 6;
+        const cp2y = p2.y - (p3.y - p1.y) / 6;
+        p2d.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
       }
-      p2d.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
     }
     s._path = p2d;
     return p2d;
@@ -1745,7 +1915,7 @@ startxref
       ctx.strokeStyle = s.color;
       ctx.fillStyle = s.color;
       ctx.lineWidth = s.width;
-      if (s.points.length === 1) ctx.fill(p2d);
+      if (s.points.length === 1 && !s.shapeType) ctx.fill(p2d);
       else ctx.stroke(p2d);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -1760,6 +1930,365 @@ startxref
           renderPageAnnots(pv);
         }
       }
+    }
+  }
+
+  // ===== 2. Hold-to-Snap Shape Recognition & Parallel Line Snapping =====
+  function normalizeAngle180(deg) {
+    let a = deg % 180;
+    if (a < 0) a += 180;
+    return a;
+  }
+  function angleDiff180(a, b) {
+    const d = Math.abs(normalizeAngle180(a) - normalizeAngle180(b));
+    return Math.min(d, 180 - d);
+  }
+
+  // Collect all existing snapped line segments & rectangle edges on the page as parallel references
+  function getPageReferenceSegments(page) {
+    const refs = [];
+    for (const s of page.strokes) {
+      if (s.shapeType === 'line' && s.points && s.points.length >= 2) {
+        const a = s.points[0], b = s.points[s.points.length - 1];
+        if (Math.hypot(b.x - a.x, b.y - a.y) >= 12) refs.push({ p1: a, p2: b });
+      } else if (s.shapeType === 'rect' && s.shapeMeta && Array.isArray(s.shapeMeta.corners) && s.shapeMeta.corners.length === 4) {
+        const c = s.shapeMeta.corners;
+        for (let i = 0; i < 4; i++) {
+          const p1 = c[i], p2 = c[(i + 1) % 4];
+          if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 12) refs.push({ p1, p2 });
+        }
+      }
+    }
+    return refs;
+  }
+
+  // Snap a line from pStart to rawEnd against existing page lines (±8.5°), H/V (±6°), or 45° (±4°)
+  function snapLineEndpoint(pStart, rawEnd, refSegments) {
+    const dx = rawEnd.x - pStart.x;
+    const dy = rawEnd.y - pStart.y;
+    const len = Math.hypot(dx, dy);
+    if (len < 6) {
+      return { end: { ...rawEnd }, label: '直線スナップ', parallelRef: null };
+    }
+    const rawRad = Math.atan2(dy, dx);
+    const rawDeg = (rawRad * 180) / Math.PI;
+
+    // 1. Check Parallel to existing lines / rectangle edges on the same page (±8.5°)
+    let bestRef = null;
+    let bestDiff = 8.5;
+    let bestRefRad = 0;
+    for (const seg of refSegments) {
+      const rRad = Math.atan2(seg.p2.y - seg.p1.y, seg.p2.x - seg.p1.x);
+      const rDeg = (rRad * 180) / Math.PI;
+      const diff = angleDiff180(rawDeg, rDeg);
+      if (diff <= bestDiff) {
+        bestDiff = diff;
+        bestRef = seg;
+        bestRefRad = rRad;
+      }
+    }
+
+    if (bestRef) {
+      const ux = Math.cos(bestRefRad);
+      const uy = Math.sin(bestRefRad);
+      const proj = dx * ux + dy * uy;
+      return {
+        end: { x: pStart.x + ux * proj, y: pStart.y + uy * proj },
+        label: '∥ 平行スナップ',
+        parallelRef: bestRef,
+      };
+    }
+
+    // 2. Check Horizontal / Vertical (±6°) & 45° Diagonals (±4°)
+    const cardinals = [
+      { deg: 0, tol: 6, lbl: '水平スナップ' },
+      { deg: 90, tol: 6, lbl: '垂直スナップ' },
+      { deg: 180, tol: 6, lbl: '水平スナップ' },
+      { deg: -90, tol: 6, lbl: '垂直スナップ' },
+      { deg: 45, tol: 4, lbl: '45° スナップ' },
+      { deg: 135, tol: 4, lbl: '45° スナップ' },
+      { deg: -45, tol: 4, lbl: '45° スナップ' },
+      { deg: -135, tol: 4, lbl: '45° スナップ' },
+    ];
+    for (const c of cardinals) {
+      let diff = Math.abs(rawDeg - c.deg);
+      if (diff > 180) diff = 360 - diff;
+      if (diff <= c.tol) {
+        const rad = (c.deg * Math.PI) / 180;
+        const ux = Math.cos(rad);
+        const uy = Math.sin(rad);
+        const proj = dx * ux + dy * uy;
+        return {
+          end: { x: pStart.x + ux * proj, y: pStart.y + uy * proj },
+          label: c.lbl,
+          parallelRef: null,
+        };
+      }
+    }
+
+    return { end: { ...rawEnd }, label: '直線スナップ', parallelRef: null };
+  }
+
+  // Ramer-Douglas-Peucker simplification for closed polygon corner detection
+  function rdpSimplify(pts, eps) {
+    if (pts.length <= 2) return pts.slice();
+    let maxD = 0, idx = 0;
+    const a = pts[0], b = pts[pts.length - 1];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const d = Math.sqrt(distSegSq(pts[i].x, pts[i].y, a.x, a.y, b.x, b.y));
+      if (d > maxD) { maxD = d; idx = i; }
+    }
+    if (maxD > eps) {
+      const left = rdpSimplify(pts.slice(0, idx + 1), eps);
+      const right = rdpSimplify(pts.slice(idx), eps);
+      return left.slice(0, -1).concat(right);
+    }
+    return [a, b];
+  }
+
+  function samplePolygonPoints(corners, stepsPerEdge = 10) {
+    const out = [];
+    const n = corners.length;
+    for (let i = 0; i < n; i++) {
+      const a = corners[i], b = corners[(i + 1) % n];
+      for (let s = 0; s < stepsPerEdge; s++) {
+        const t = s / stepsPerEdge;
+        out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      }
+    }
+    out.push({ ...corners[0] });
+    return out;
+  }
+
+  function sampleEllipsePoints(cx, cy, rx, ry, rot = 0, steps = 40) {
+    const out = [];
+    const cosR = Math.cos(rot), sinR = Math.sin(rot);
+    for (let i = 0; i <= steps; i++) {
+      const th = (i / steps) * Math.PI * 2;
+      const lx = rx * Math.cos(th);
+      const ly = ry * Math.sin(th);
+      out.push({
+        x: cx + lx * cosR - ly * sinR,
+        y: cy + lx * sinR + ly * cosR,
+      });
+    }
+    return out;
+  }
+
+  // Recognize stroke upon hold: Line, Circle/Ellipse, Rectangle/Square, or Triangle
+  function recognizeHeldShape(pts, refSegments) {
+    if (!pts || pts.length < 2) return null;
+    const start = pts[0];
+    const end = pts[pts.length - 1];
+
+    let totalLen = 0;
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+      if (i > 0) totalLen += Math.hypot(p.x - pts[i - 1].x, p.y - pts[i - 1].y);
+    }
+    const diag = Math.hypot(maxX - minX, maxY - minY);
+    if (diag < 10) return null;
+
+    const endDist = Math.hypot(end.x - start.x, end.y - start.y);
+    const isClosed = endDist <= Math.max(22, diag * 0.28) && totalLen > diag * 1.45;
+
+    // A. Open stroke -> Check Straight Line
+    if (!isClosed) {
+      const straightRatio = endDist / Math.max(1, totalLen);
+      let maxDev = 0;
+      for (const p of pts) {
+        const d = Math.sqrt(distSegSq(p.x, p.y, start.x, start.y, end.x, end.y));
+        if (d > maxDev) maxDev = d;
+      }
+      if (straightRatio > 0.86 || maxDev < Math.max(8, endDist * 0.08)) {
+        const snapped = snapLineEndpoint(start, end, refSegments);
+        return {
+          shapeType: 'line',
+          label: snapped.label,
+          parallelRef: snapped.parallelRef,
+          anchor: { ...start },
+          points: [{ ...start }, { ...snapped.end }],
+          shapeMeta: null,
+        };
+      }
+      return null;
+    }
+
+    // B. Closed Loop -> Analyze Circle/Ellipse vs Rectangle/Square vs Triangle
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const rx = Math.max(6, (maxX - minX) * 0.5);
+    const ry = Math.max(6, (maxY - minY) * 0.5);
+
+    // Normalized radial error to distinguish smooth ellipse from sharp-cornered polygon
+    let radErrSum = 0;
+    for (const p of pts) {
+      const nx = (p.x - cx) / rx;
+      const ny = (p.y - cy) / ry;
+      radErrSum += Math.abs(Math.hypot(nx, ny) - 1);
+    }
+    const meanRadErr = radErrSum / pts.length;
+
+    // Simplify closed polygon via RDP
+    const closedPts = pts.concat([{ ...start }]);
+    const simp = rdpSimplify(closedPts, Math.max(6, diag * 0.065));
+    // Merge start/end vertex if very close
+    const verts = simp.slice(0, -1);
+    if (verts.length > 3 && Math.hypot(verts[0].x - verts[verts.length - 1].x, verts[0].y - verts[verts.length - 1].y) < diag * 0.12) {
+      verts.pop();
+    }
+
+    // 1. Triangle (3 dominant corners)
+    if (verts.length === 3 && meanRadErr > 0.09) {
+      const area = Math.abs(
+        (verts[0].x * (verts[1].y - verts[2].y) +
+         verts[1].x * (verts[2].y - verts[0].y) +
+         verts[2].x * (verts[0].y - verts[1].y)) * 0.5
+      );
+      if (area > 80) {
+        return {
+          shapeType: 'triangle',
+          label: '三角形スナップ',
+          parallelRef: null,
+          anchor: { x: cx, y: cy },
+          baseCorners: verts.map((v) => ({ ...v })),
+          shapeMeta: { corners: verts.map((v) => ({ ...v })) },
+          points: samplePolygonPoints(verts),
+        };
+      }
+    }
+
+    // 2. Circle / Ellipse (low normalized radial deviation)
+    if (meanRadErr <= 0.135) {
+      const aspect = Math.min(rx, ry) / Math.max(rx, ry);
+      const isCircle = aspect > 0.84;
+      const rAvg = (rx + ry) * 0.5;
+      const frx = isCircle ? rAvg : rx;
+      const fry = isCircle ? rAvg : ry;
+      return {
+        shapeType: 'ellipse',
+        label: isCircle ? '円スナップ' : '楕円スナップ',
+        parallelRef: null,
+        anchor: { x: cx, y: cy },
+        shapeMeta: { cx, cy, rx: frx, ry: fry, rot: 0, isCircle },
+        points: sampleEllipsePoints(cx, cy, frx, fry, 0),
+      };
+    }
+
+    // 3. Rectangle / Square (4 corners or high rectangular box-fill ratio)
+    const boxArea = (rx * 2) * (ry * 2);
+    let polyArea = 0;
+    for (let i = 0; i < verts.length; i++) {
+      const a = verts[i], b = verts[(i + 1) % verts.length];
+      polyArea += a.x * b.y - b.x * a.y;
+    }
+    polyArea = Math.abs(polyArea) * 0.5;
+
+    if (verts.length === 4 || verts.length === 5 || polyArea / Math.max(1, boxArea) > 0.62) {
+      // Check if dominant edge is parallel to an existing reference line (±8°)
+      let bestRef = null, bestDiff = 8.0, bestRot = 0;
+      if (verts.length >= 2) {
+        const edgeRad = Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x);
+        const edgeDeg = (edgeRad * 180) / Math.PI;
+        for (const seg of refSegments) {
+          const rRad = Math.atan2(seg.p2.y - seg.p1.y, seg.p2.x - seg.p1.x);
+          const rDeg = (rRad * 180) / Math.PI;
+          const diff = angleDiff180(edgeDeg, rDeg);
+          if (diff <= bestDiff && angleDiff180(rDeg, 0) > 4 && angleDiff180(rDeg, 90) > 4) {
+            bestDiff = diff;
+            bestRef = seg;
+            bestRot = rRad;
+          }
+        }
+      }
+
+      const aspect = Math.min(rx, ry) / Math.max(rx, ry);
+      const isSquare = aspect > 0.86;
+      const side = (rx + ry) * 0.5;
+      const hw = isSquare ? side : rx;
+      const hh = isSquare ? side : ry;
+      const cosR = Math.cos(bestRot), sinR = Math.sin(bestRot);
+      const local = [
+        { x: -hw, y: -hh },
+        { x: hw, y: -hh },
+        { x: hw, y: hh },
+        { x: -hw, y: hh },
+      ];
+      const corners = local.map((p) => ({
+        x: cx + p.x * cosR - p.y * sinR,
+        y: cy + p.x * sinR + p.y * cosR,
+      }));
+
+      return {
+        shapeType: 'rect',
+        label: bestRef ? '∥ 平行長方形スナップ' : (isSquare ? '正方形スナップ' : '長方形スナップ'),
+        parallelRef: bestRef,
+        anchor: { x: cx, y: cy },
+        rot: bestRot,
+        isSquare,
+        shapeMeta: { corners },
+        points: samplePolygonPoints(corners),
+      };
+    }
+
+    return null;
+  }
+
+  // Live adjustment while stylus remains held down after snapping
+  function updateSnappedShapeLive(snap, curPt, refSegments) {
+    if (snap.shapeType === 'line') {
+      const res = snapLineEndpoint(snap.anchor, curPt, refSegments);
+      snap.label = res.label;
+      snap.parallelRef = res.parallelRef;
+      snap.points = [{ ...snap.anchor }, { ...res.end }];
+      return;
+    }
+    const { x: cx, y: cy } = snap.anchor;
+    const dx = Math.abs(curPt.x - cx);
+    const dy = Math.abs(curPt.y - cy);
+    if (snap.shapeType === 'ellipse') {
+      const isCircle = snap.shapeMeta.isCircle;
+      const r = Math.max(6, Math.hypot(curPt.x - cx, curPt.y - cy));
+      const rx = isCircle ? r : Math.max(6, dx);
+      const ry = isCircle ? r : Math.max(6, dy);
+      snap.shapeMeta = { cx, cy, rx, ry, rot: 0, isCircle };
+      snap.points = sampleEllipsePoints(cx, cy, rx, ry, 0);
+    } else if (snap.shapeType === 'rect') {
+      const rot = snap.rot || 0;
+      const cosR = Math.cos(-rot), sinR = Math.sin(-rot);
+      const vx = curPt.x - cx, vy = curPt.y - cy;
+      const lx = Math.max(6, Math.abs(vx * cosR - vy * sinR));
+      const ly = Math.max(6, Math.abs(vx * sinR + vy * cosR));
+      const side = Math.max(lx, ly);
+      const hw = snap.isSquare ? side : lx;
+      const hh = snap.isSquare ? side : ly;
+      const fCos = Math.cos(rot), fSin = Math.sin(rot);
+      const corners = [
+        { x: -hw, y: -hh },
+        { x: hw, y: -hh },
+        { x: hw, y: hh },
+        { x: -hw, y: hh },
+      ].map((p) => ({
+        x: cx + p.x * fCos - p.y * fSin,
+        y: cy + p.x * fSin + p.y * fCos,
+      }));
+      snap.shapeMeta = { corners };
+      snap.points = samplePolygonPoints(corners);
+    } else if (snap.shapeType === 'triangle' && snap.baseCorners) {
+      const baseR = Math.max(10, Math.hypot(snap.baseCorners[0].x - cx, snap.baseCorners[0].y - cy));
+      const curR = Math.max(8, Math.hypot(curPt.x - cx, curPt.y - cy));
+      const sc = clamp(curR / baseR, 0.25, 4.0);
+      const corners = snap.baseCorners.map((v) => ({
+        x: cx + (v.x - cx) * sc,
+        y: cy + (v.y - cy) * sc,
+      }));
+      snap.shapeMeta = { corners };
+      snap.points = samplePolygonPoints(corners);
     }
   }
 
@@ -1781,9 +2310,9 @@ startxref
       }
       pane.stageEl.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:16px;font-weight:700;margin-bottom:8px;">PDF Studio Pro Web</div>
-          <div style="font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.5;">
-            PDFファイルを開くか、サンプルPDFで動作をお試しください。
+          <div style="font-size:16px;font-weight:800;margin-bottom:8px;">PDF Studio Pro Web</div>
+          <div style="font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.55;">
+            PDFファイルを開くか、サンプルPDFでGoodNotes風の極細ペン描画・平行スナップ・図形認識をお試しください。
           </div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button class="pill-btn primary" id="empty-sample-btn">サンプルPDFを開く</button>
@@ -1921,7 +2450,6 @@ startxref
       await task.promise;
       pv.renderTask = null;
 
-      // Single-frame blit swap (zero white flash)
       pv.pdfCanvas.width = w;
       pv.pdfCanvas.height = h;
       pv.pdfCanvas.getContext('2d').drawImage(off, 0, 0);
@@ -2096,13 +2624,18 @@ startxref
     return (px - cx) * (px - cx) + (py - cy) * (py - cy);
   }
 
-  // ===== Page Drawing, Eraser & Lasso Capture =====
+  // ===== Page Drawing (GoodNotes Thin Ink + Hold-to-Snap), Eraser & Lasso =====
   function bindPageInteraction(pv) {
     const live = pv.liveCanvas;
     const lctx = live.getContext('2d');
-    let ptrId = null, curStroke = null, lassoPts = null, smoothPt = null;
+    let ptrId = null, curStroke = null, lassoPts = null, euroFilter = null;
     let erasedIds = null, eraseRaf = false, liveRaf = null, rectCache = null;
     let stylusActive = false;
+    let holdTimer = null, holdOriginClient = null, snappedShape = null, pageRefSegments = [];
+
+    const clearHoldTimer = () => {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+    };
 
     const toPage = (cx, cy) => {
       const r = rectCache || live.getBoundingClientRect();
@@ -2124,8 +2657,10 @@ startxref
 
     const cancelActive = () => {
       if (ptrId === null) return;
+      clearHoldTimer();
+      hideSnapPill();
       try { live.releasePointerCapture(ptrId); } catch (_) {}
-      ptrId = null; rectCache = null; curStroke = null; lassoPts = null; erasedIds = null;
+      ptrId = null; rectCache = null; curStroke = null; lassoPts = null; erasedIds = null; snappedShape = null;
       if (liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = null; }
       clearLive();
       hideEraserCursor(true);
@@ -2133,7 +2668,7 @@ startxref
       if (state.cancelStylusFn === cancelActive) state.cancelStylusFn = null;
     };
 
-    // Non-passive touchstart/touchmove so Apple Pencil never gets hijacked by scroll
+    // Prevent Safari scroll hijacking during Apple Pencil strokes
     live.addEventListener('touchstart', (e) => {
       if (prefs.tool === 'text') return;
       const hasStylus = Array.from(e.touches).some((t) => t.touchType === 'stylus');
@@ -2154,6 +2689,34 @@ startxref
     live.addEventListener('touchend', onTouchEnd, { passive: true });
     live.addEventListener('touchcancel', onTouchEnd, { passive: true });
 
+    function drawParallelGuide(ctx, refSeg, activeSeg = null) {
+      if (!refSeg) return;
+      ctx.save();
+      ctx.strokeStyle = '#00c7be';
+      ctx.lineWidth = 2.0;
+      ctx.setLineDash([6, 4]);
+      ctx.shadowColor = 'rgba(0, 199, 190, 0.7)';
+      ctx.shadowBlur = 8;
+
+      // Extend reference line slightly for clear visual alignment
+      const dx = refSeg.p2.x - refSeg.p1.x;
+      const dy = refSeg.p2.y - refSeg.p1.y;
+      const len = Math.max(1, Math.hypot(dx, dy));
+      const ux = dx / len, uy = dy / len;
+      ctx.beginPath();
+      ctx.moveTo(refSeg.p1.x - ux * 18, refSeg.p1.y - uy * 18);
+      ctx.lineTo(refSeg.p2.x + ux * 18, refSeg.p2.y + uy * 18);
+      ctx.stroke();
+
+      if (activeSeg) {
+        ctx.beginPath();
+        ctx.moveTo(activeSeg.p1.x - ux * 18, activeSeg.p1.y - uy * 18);
+        ctx.lineTo(activeSeg.p2.x + ux * 18, activeSeg.p2.y + uy * 18);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
     function scheduleLiveDraw() {
       if (liveRaf) return;
       liveRaf = requestAnimationFrame(() => {
@@ -2161,17 +2724,69 @@ startxref
         clearLive();
         if (!curStroke) return;
         const scale = live.width / pv.page.baseWidth;
-        const p2d = getStrokePath(curStroke, true);
         lctx.setTransform(scale, 0, 0, scale, 0, 0);
         setupInkCtx(lctx);
-        lctx.globalAlpha = curStroke.tool === 'highlighter' ? 0.36 : 1.0;
-        lctx.strokeStyle = curStroke.color;
-        lctx.fillStyle = curStroke.color;
-        lctx.lineWidth = curStroke.width;
-        if (curStroke.points.length === 1) lctx.fill(p2d);
-        else lctx.stroke(p2d);
+
+        if (snappedShape) {
+          // Draw glowing parallel reference guide if parallel-snapped
+          if (snappedShape.parallelRef) {
+            const activeSeg = snappedShape.shapeType === 'line'
+              ? { p1: snappedShape.points[0], p2: snappedShape.points[snappedShape.points.length - 1] }
+              : null;
+            drawParallelGuide(lctx, snappedShape.parallelRef, activeSeg);
+          }
+
+          const previewStroke = {
+            tool: curStroke.tool,
+            color: curStroke.color,
+            width: curStroke.width,
+            shapeType: snappedShape.shapeType,
+            shapeMeta: snappedShape.shapeMeta,
+            points: snappedShape.points,
+          };
+          const p2d = getStrokePath(previewStroke, true);
+          lctx.globalAlpha = previewStroke.tool === 'highlighter' ? 0.36 : 1.0;
+          lctx.strokeStyle = previewStroke.color;
+          lctx.lineWidth = previewStroke.width;
+          lctx.stroke(p2d);
+
+          // Draw subtle anchor/endpoint handles while holding
+          lctx.globalAlpha = 1.0;
+          lctx.fillStyle = '#007aff';
+          const p0 = snappedShape.points[0];
+          const pEnd = snappedShape.points[snappedShape.points.length - 1];
+          lctx.beginPath();
+          lctx.arc(p0.x, p0.y, Math.max(2.5, 3.5 / pv.pane.zoom), 0, Math.PI * 2);
+          if (snappedShape.shapeType === 'line') {
+            lctx.arc(pEnd.x, pEnd.y, Math.max(2.5, 3.5 / pv.pane.zoom), 0, Math.PI * 2);
+          }
+          lctx.fill();
+        } else {
+          const p2d = getStrokePath(curStroke, true);
+          lctx.globalAlpha = curStroke.tool === 'highlighter' ? 0.36 : 1.0;
+          lctx.strokeStyle = curStroke.color;
+          lctx.fillStyle = curStroke.color;
+          lctx.lineWidth = curStroke.width;
+          if (curStroke.points.length === 1) lctx.fill(p2d);
+          else lctx.stroke(p2d);
+        }
         lctx.setTransform(1, 0, 0, 1, 0, 0);
       });
+    }
+
+    function armHoldSnap(clientX, clientY) {
+      clearHoldTimer();
+      holdOriginClient = { x: clientX, y: clientY };
+      holdTimer = setTimeout(() => {
+        holdTimer = null;
+        if (!curStroke || curStroke.points.length < 2) return;
+        const recognized = recognizeHeldShape(curStroke.points, pageRefSegments);
+        if (recognized) {
+          snappedShape = recognized;
+          showSnapPill(recognized.label);
+          scheduleLiveDraw();
+        }
+      }, HOLD_SNAP_MS);
     }
 
     function eraseAt(pt) {
@@ -2241,14 +2856,24 @@ startxref
         return;
       }
 
+      const w = getCurrentWidth();
+      // Stronger tremor damping for thin pens (<= 2.5px) for silky GoodNotes feel
+      const isThin = w <= 2.5;
+      euroFilter = new OneEuro2D(isThin ? 1.35 : 2.1, isThin ? 0.032 : 0.048, 1.0);
+      const fp = euroFilter.filter(pt.x, pt.y, e.timeStamp || performance.now());
+
+      snappedShape = null;
+      pageRefSegments = getPageReferenceSegments(pv.page);
       curStroke = {
         id: uid('st'),
         tool: prefs.tool,
         color: prefs.color,
-        width: getCurrentWidth(),
-        points: [pt],
+        width: w,
+        shapeType: null,
+        shapeMeta: null,
+        points: [fp],
       };
-      smoothPt = { x: pt.x, y: pt.y };
+      armHoldSnap(e.clientX, e.clientY);
       scheduleLiveDraw();
     });
 
@@ -2288,24 +2913,39 @@ startxref
       }
 
       if (!curStroke) return;
+
+      // If already snapped via hold, dynamically adjust endpoint/size until pointerup
+      if (snappedShape) {
+        const pt = toPage(e.clientX, e.clientY);
+        updateSnappedShapeLive(snappedShape, pt, pageRefSegments);
+        showSnapPill(snappedShape.label);
+        scheduleLiveDraw();
+        return;
+      }
+
+      // Reset hold timer if stylus moved more than HOLD_STILL_PX
+      if (holdOriginClient && Math.hypot(e.clientX - holdOriginClient.x, e.clientY - holdOriginClient.y) > HOLD_STILL_PX) {
+        armHoldSnap(e.clientX, e.clientY);
+      }
+
       const evs = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [e];
-      for (const ev of evs) {
+      const baseTs = e.timeStamp || performance.now();
+      for (let i = 0; i < evs.length; i++) {
+        const ev = evs[i];
         const raw = toPage(ev.clientX, ev.clientY);
-        const d = Math.hypot(raw.x - smoothPt.x, raw.y - smoothPt.y);
-        if (d < 0.45) continue;
-        const a = clamp(0.35 + (d - 0.45) * 0.05, 0.35, 0.78);
-        const nx = smoothPt.x + a * (raw.x - smoothPt.x);
-        const ny = smoothPt.y + a * (raw.y - smoothPt.y);
+        const ts = ev.timeStamp || (baseTs + i * 2);
+        const fp = euroFilter.filter(raw.x, raw.y, ts);
         const last = curStroke.points[curStroke.points.length - 1];
-        if ((nx - last.x) ** 2 + (ny - last.y) ** 2 < 0.36) continue;
-        smoothPt = { x: nx, y: ny };
-        curStroke.points.push({ x: nx, y: ny });
+        if ((fp.x - last.x) ** 2 + (fp.y - last.y) ** 2 < 0.22) continue;
+        curStroke.points.push(fp);
       }
       scheduleLiveDraw();
     });
 
     const finish = (e) => {
       if (e.pointerId !== ptrId) return;
+      clearHoldTimer();
+      hideSnapPill();
       ptrId = null; rectCache = null;
       if (liveRaf) { cancelAnimationFrame(liveRaf); liveRaf = null; }
       restoreTouch();
@@ -2330,12 +2970,19 @@ startxref
       }
       clearLive();
       if (curStroke && curStroke.points.length) {
-        curStroke._path = null; curStroke._bbox = null;
+        if (snappedShape) {
+          curStroke.shapeType = snappedShape.shapeType;
+          curStroke.shapeMeta = snappedShape.shapeMeta;
+          curStroke.points = snappedShape.points.map((p) => ({ x: p.x, y: p.y }));
+        }
+        curStroke._path = null;
+        curStroke._bbox = null;
         pv.page.strokes.push(curStroke);
         pushHistory(pv.doc);
         syncDocPanes(pv.doc.id, pv.page.pageIndex);
       }
       curStroke = null;
+      snappedShape = null;
     };
 
     live.addEventListener('pointerup', finish);
@@ -2361,6 +3008,42 @@ startxref
     if (state.activeLasso.cleanup) state.activeLasso.cleanup();
     state.activeLasso.overlay.remove();
     state.activeLasso = null;
+  }
+
+  function translateStroke(s, dx, dy) {
+    for (const p of (s.points || [])) { p.x += dx; p.y += dy; }
+    if (s.shapeMeta) {
+      if (typeof s.shapeMeta.cx === 'number') { s.shapeMeta.cx += dx; s.shapeMeta.cy += dy; }
+      if (Array.isArray(s.shapeMeta.corners)) {
+        for (const c of s.shapeMeta.corners) { c.x += dx; c.y += dy; }
+      }
+    }
+    s._path = null;
+    s._bbox = null;
+  }
+
+  function scaleStrokeFromAnchor(s, anchor, sc) {
+    s.width = Number(clamp(s.width * sc, 0.5, 48).toFixed(2));
+    s.points = (s.points || []).map((p) => ({
+      x: anchor.x + (p.x - anchor.x) * sc,
+      y: anchor.y + (p.y - anchor.y) * sc,
+    }));
+    if (s.shapeMeta) {
+      if (typeof s.shapeMeta.cx === 'number') {
+        s.shapeMeta.cx = anchor.x + (s.shapeMeta.cx - anchor.x) * sc;
+        s.shapeMeta.cy = anchor.y + (s.shapeMeta.cy - anchor.y) * sc;
+        s.shapeMeta.rx *= sc;
+        s.shapeMeta.ry *= sc;
+      }
+      if (Array.isArray(s.shapeMeta.corners)) {
+        s.shapeMeta.corners = s.shapeMeta.corners.map((c) => ({
+          x: anchor.x + (c.x - anchor.x) * sc,
+          y: anchor.y + (c.y - anchor.y) * sc,
+        }));
+      }
+    }
+    s._path = null;
+    s._bbox = null;
   }
 
   function activateLasso(pv, rawPoly, preselected = null) {
@@ -2424,7 +3107,6 @@ startxref
     overlay.append(svg, bar);
     pv.wrap.appendChild(overlay);
 
-    // Lightweight bounded preview canvas (<= 1024px) mounted ONLY while dragging/resizing
     let dragCanvas = null, rafId = null;
     function mountPreview() {
       if (dragCanvas) return;
@@ -2450,7 +3132,7 @@ startxref
         ctx.strokeStyle = s.color;
         ctx.fillStyle = s.color;
         ctx.lineWidth = s.width;
-        if (s.points.length === 1) ctx.fill(p2d);
+        if (s.points.length === 1 && !s.shapeType) ctx.fill(p2d);
         else ctx.stroke(p2d);
       }
       overlay.insertBefore(dragCanvas, svg);
@@ -2493,10 +3175,7 @@ startxref
       const dy = (delta.y / Math.max(1, r.height)) * bhPage;
       unmountPreview();
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
-        for (const s of selected) {
-          for (const p of s.points) { p.x += dx; p.y += dy; }
-          s._path = null; s._bbox = null;
-        }
+        for (const s of selected) translateStroke(s, dx, dy);
         syncDocPanes(pv.doc.id, pv.page.pageIndex);
         pushHistory(pv.doc);
         activateLasso(pv, poly.map((p) => ({ x: p.x + dx, y: p.y + dy })), selected);
@@ -2544,14 +3223,7 @@ startxref
         const sc = scale;
         unmountPreview();
         if (Math.abs(sc - 1) > 0.01) {
-          for (const s of selected) {
-            s.width = Number(clamp(s.width * sc, 0.5, 48).toFixed(2));
-            s.points = s.points.map((p) => ({
-              x: anchor.x + (p.x - anchor.x) * sc,
-              y: anchor.y + (p.y - anchor.y) * sc,
-            }));
-            s._path = null; s._bbox = null;
-          }
+          for (const s of selected) scaleStrokeFromAnchor(s, anchor, sc);
           syncDocPanes(pv.doc.id, pv.page.pageIndex);
           pushHistory(pv.doc);
           activateLasso(pv, poly.map((p) => ({
@@ -2581,7 +3253,7 @@ startxref
       const copies = selected.map((s) => {
         const c = cloneStroke(s);
         c.id = uid('st');
-        c.points.forEach((p) => { p.x += 14; p.y += 14; });
+        translateStroke(c, 14, 14);
         pv.page.strokes.push(c);
         return c;
       });
@@ -2956,7 +3628,16 @@ startxref
     document.body.classList.toggle('mode-text', prefs.tool === 'text');
     document.body.classList.toggle('mode-lasso', prefs.tool === 'lasso');
     document.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('active', b.dataset.tool === prefs.tool));
-    document.querySelectorAll('.swatch').forEach((s) => s.classList.toggle('active', s.dataset.color === prefs.color));
+    let matchedSwatch = false;
+    document.querySelectorAll('.swatch').forEach((s) => {
+      const isMatch = s.dataset.color.toLowerCase() === prefs.color.toLowerCase();
+      if (isMatch) matchedSwatch = true;
+      s.classList.toggle('active', isMatch);
+    });
+    const customWrap = document.getElementById('custom-color-wrap');
+    customWrap.classList.toggle('active', !matchedSwatch);
+    if (!matchedSwatch) customWrap.style.background = prefs.color;
+
     const jpLbl = { auto: '日本語:自動', force: '日本語:強制', standard: '日本語:標準' };
     document.getElementById('btn-jp').textContent = jpLbl[prefs.jpMode] || '日本語:自動';
 
@@ -3022,12 +3703,24 @@ startxref
           const col = hexRgb(s.color);
           const th = Math.max(0.6, s.width * sx);
           const al = s.tool === 'highlighter' ? 0.34 : 1.0;
-          for (let k = 1; k < s.points.length; k++) {
-            op.drawLine({
-              start: { x: s.points[k - 1].x * sx, y: ph - s.points[k - 1].y * sy },
-              end: { x: s.points[k].x * sx, y: ph - s.points[k].y * sy },
-              thickness: th, color: col, opacity: al,
+          if (s.shapeType === 'ellipse' && s.shapeMeta) {
+            op.drawEllipse({
+              x: s.shapeMeta.cx * sx,
+              y: ph - s.shapeMeta.cy * sy,
+              xScale: s.shapeMeta.rx * sx,
+              yScale: s.shapeMeta.ry * sy,
+              borderColor: col,
+              borderWidth: th,
+              borderOpacity: al,
             });
+          } else {
+            for (let k = 1; k < s.points.length; k++) {
+              op.drawLine({
+                start: { x: s.points[k - 1].x * sx, y: ph - s.points[k - 1].y * sy },
+                end: { x: s.points[k].x * sx, y: ph - s.points[k].y * sy },
+                thickness: th, color: col, opacity: al,
+              });
+            }
           }
         }
         for (const an of pg.annots) {
@@ -3102,7 +3795,7 @@ startxref
 
     document.querySelectorAll('.tool-btn').forEach((b) => {
       b.addEventListener('click', () => {
-        clearLasso(); closeStrokePopover(); closeCommentPopover(); hideEraserCursor(false);
+        clearLasso(); closeStrokePopover(); closeCommentPopover(); hideEraserCursor(false); hideSnapPill();
         prefs.tool = b.dataset.tool;
         savePrefs();
         syncToolbarUI();
@@ -3112,6 +3805,11 @@ startxref
 
     document.querySelectorAll('.swatch').forEach((s) => {
       s.addEventListener('click', () => { prefs.color = s.dataset.color; savePrefs(); syncToolbarUI(); });
+    });
+    document.getElementById('custom-color-input').addEventListener('input', (e) => {
+      prefs.color = e.target.value;
+      savePrefs();
+      syncToolbarUI();
     });
 
     document.querySelectorAll('.preset-btn').forEach((b) => {
