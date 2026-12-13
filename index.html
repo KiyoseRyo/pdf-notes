@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-title" content="PDF Studio Pro" />
   <title>PDF Studio Pro Web</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
-  <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
   <style>
     :root {
       --r1-h: 44px;
       --r2-h: 46px;
-      --bar-bg: rgba(247, 248, 251, 0.94);
+      --bar-bg: rgba(247, 248, 251, 0.95);
       --border: rgba(60, 60, 67, 0.16);
       --capsule: rgba(118, 118, 128, 0.12);
       --accent: #007aff;
@@ -21,19 +21,22 @@
       --cyan: #00c7be;
       --danger: #ff3b30;
       --st-open: #ff9f0a;
-      --st-review: #007aff;
-      --st-done: #34c759;
+      --st-reviewing: #007aff;
+      --st-resolved: #34c759;
       --st-rejected: #8e8e93;
       --text: #1c1c1e;
       --sub: #636366;
       --bg: #e5e5ea;
-      --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
-      --shadow-md: 0 8px 26px rgba(0,0,0,0.16);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.16);
       --safe-t: env(safe-area-inset-top, 0px);
       --safe-b: env(safe-area-inset-bottom, 0px);
     }
 
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     html, body {
       position: fixed;
@@ -74,17 +77,21 @@
     .h-row {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       padding: 0 10px;
       overflow-x: auto;
       scrollbar-width: none;
     }
     .h-row::-webkit-scrollbar { display: none; }
-    .h-row-1 { height: var(--r1-h); border-bottom: 0.5px solid rgba(60,60,67,0.1); }
+    .h-row-1 { height: var(--r1-h); border-bottom: 0.5px solid rgba(60, 60, 67, 0.1); }
     .h-row-2 { height: var(--r2-h); justify-content: space-between; }
 
-    .grp { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
-    .grp-center { margin: 0 auto; }
+    .grp {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
 
     .tabs-bar {
       flex: 1;
@@ -99,11 +106,11 @@
 
     .pdf-tab {
       flex-shrink: 0;
-      max-width: 175px;
+      max-width: 185px;
       height: 30px;
       padding: 0 7px 0 10px;
       border-radius: 9px;
-      background: rgba(118,118,128,0.1);
+      background: rgba(118, 118, 128, 0.1);
       color: var(--sub);
       font-size: 12px;
       font-weight: 600;
@@ -116,10 +123,14 @@
     .pdf-tab.active {
       background: #fff;
       color: var(--text);
-      border-color: rgba(60,60,67,0.14);
+      border-color: rgba(60, 60, 67, 0.14);
       box-shadow: var(--shadow-sm);
     }
-    .pdf-tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .pdf-tab-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .pdf-tab-x {
       width: 18px;
       height: 18px;
@@ -134,7 +145,7 @@
       cursor: pointer;
       padding: 0;
     }
-    .pdf-tab-x:hover { background: rgba(0,0,0,0.08); color: var(--text); }
+    .pdf-tab-x:hover { background: rgba(0, 0, 0, 0.08); color: var(--text); }
 
     .icon-btn {
       width: 32px;
@@ -192,8 +203,8 @@
       height: 30px;
       padding: 0 9px;
       border-radius: 9px;
-      background: rgba(255,255,255,0.82);
-      border: 0.5px solid rgba(60,60,67,0.12);
+      background: rgba(255, 255, 255, 0.85);
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
       font-size: 11.5px;
       font-weight: 600;
       color: var(--sub);
@@ -213,7 +224,7 @@
       gap: 2px;
     }
     .tool-btn {
-      width: 36px;
+      width: 34px;
       height: 30px;
       border-radius: 8px;
       border: none;
@@ -240,15 +251,15 @@
       gap: 5px;
       padding: 0 8px;
       height: 34px;
-      background: rgba(255,255,255,0.82);
-      border: 0.5px solid rgba(60,60,67,0.12);
+      background: rgba(255, 255, 255, 0.85);
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
       border-radius: 10px;
     }
     .swatch {
       width: 18px;
       height: 18px;
       border-radius: 50%;
-      border: 1.5px solid rgba(0,0,0,0.14);
+      border: 1.5px solid rgba(0, 0, 0, 0.14);
       cursor: pointer;
       padding: 0;
       transition: transform 0.12s;
@@ -264,7 +275,7 @@
       height: 19px;
       border-radius: 50%;
       background: conic-gradient(#ff3b30, #ffcc00, #34c759, #00c7be, #007aff, #af52de, #ff3b30);
-      border: 1.5px solid rgba(0,0,0,0.16);
+      border: 1.5px solid rgba(0, 0, 0, 0.16);
       overflow: hidden;
       cursor: pointer;
       flex-shrink: 0;
@@ -293,7 +304,7 @@
     }
     .preset-btn {
       height: 28px;
-      min-width: 44px;
+      min-width: 42px;
       padding: 0 6px;
       border-radius: 8px;
       border: none;
@@ -322,10 +333,10 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 350;
-      background: rgba(255,255,255,0.96);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 0.5px solid rgba(60,60,67,0.18);
+      border: 0.5px solid rgba(60, 60, 67, 0.18);
       border-radius: 14px;
       padding: 12px 16px;
       box-shadow: var(--shadow-md);
@@ -352,15 +363,12 @@
       transform: translate(-50%, -8px) scale(0.95);
       z-index: 390;
       background: rgba(18, 22, 30, 0.9);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       color: #fff;
       border: 1px solid rgba(0, 199, 190, 0.55);
       padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.01em;
       box-shadow: 0 6px 20px rgba(0, 122, 255, 0.25);
       opacity: 0;
       pointer-events: none;
@@ -378,7 +386,7 @@
       left: 50%;
       transform: translate(-50%, -10px);
       z-index: 400;
-      background: rgba(28,28,30,0.88);
+      background: rgba(28, 28, 30, 0.88);
       color: #fff;
       padding: 7px 15px;
       border-radius: 999px;
@@ -398,10 +406,10 @@
       transform: translateX(-50%);
       z-index: 340;
       max-width: calc(100vw - 24px);
-      background: rgba(255,255,255,0.96);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border: 0.5px solid rgba(60,60,67,0.2);
+      border: 0.5px solid rgba(60, 60, 67, 0.2);
       border-radius: 999px;
       padding: 6px 10px;
       box-shadow: var(--shadow-md);
@@ -418,7 +426,7 @@
       text-overflow: ellipsis;
       white-space: nowrap;
       padding: 0 6px;
-      border-right: 1px solid rgba(60,60,67,0.14);
+      border-right: 1px solid rgba(60, 60, 67, 0.14);
     }
     .tsb-btn {
       height: 30px;
@@ -433,7 +441,7 @@
       white-space: nowrap;
     }
     .tsb-btn.primary { background: var(--accent-soft); color: var(--accent); }
-    .tsb-btn.hl { background: rgba(255,214,10,0.32); color: #8a6400; }
+    .tsb-btn.hl { background: rgba(255, 214, 10, 0.32); color: #8a6400; }
 
     #eraser-cursor {
       position: fixed;
@@ -460,7 +468,7 @@
     #sidebar {
       width: 252px;
       flex-shrink: 0;
-      background: rgba(248,249,252,0.96);
+      background: rgba(248, 249, 252, 0.96);
       border-right: 0.5px solid var(--border);
       display: flex;
       flex-direction: column;
@@ -512,7 +520,7 @@
       height: 24px;
       padding: 0 8px;
       border-radius: 999px;
-      border: 0.5px solid rgba(60,60,67,0.18);
+      border: 0.5px solid rgba(60, 60, 67, 0.18);
       background: #fff;
       color: var(--sub);
       font-size: 10.5px;
@@ -526,7 +534,7 @@
       border-radius: 10px;
       padding: 9px 10px;
       margin-bottom: 8px;
-      border: 0.5px solid rgba(60,60,67,0.14);
+      border: 0.5px solid rgba(60, 60, 67, 0.14);
       box-shadow: var(--shadow-sm);
       cursor: pointer;
     }
@@ -538,8 +546,8 @@
       font-weight: 700;
     }
     .st-tag.open { background: var(--st-open); }
-    .st-tag.review { background: var(--st-review); }
-    .st-tag.done { background: var(--st-done); }
+    .st-tag.reviewing { background: var(--st-reviewing); }
+    .st-tag.resolved { background: var(--st-resolved); }
     .st-tag.rejected { background: var(--st-rejected); }
 
     /* ===== Split Panes ===== */
@@ -567,7 +575,7 @@
       height: 34px;
       flex-shrink: 0;
       padding: 0 10px;
-      background: rgba(242,243,247,0.96);
+      background: rgba(242, 243, 247, 0.96);
       border-bottom: 0.5px solid var(--border);
       align-items: center;
       justify-content: space-between;
@@ -575,14 +583,14 @@
     }
     #panes.split .pane-bar { display: flex; }
     #panes.split .pane.active-pane .pane-bar {
-      background: rgba(0,122,255,0.09);
-      border-bottom-color: rgba(0,122,255,0.3);
+      background: rgba(0, 122, 255, 0.09);
+      border-bottom-color: rgba(0, 122, 255, 0.3);
     }
     .pane-select {
       max-width: 200px;
       height: 24px;
       border-radius: 6px;
-      border: 0.5px solid rgba(60,60,67,0.22);
+      border: 0.5px solid rgba(60, 60, 67, 0.22);
       background: #fff;
       font-size: 11.5px;
       font-weight: 600;
@@ -632,7 +640,7 @@
       padding: 32px 24px;
       max-width: 400px;
       text-align: center;
-      background: rgba(255,255,255,0.92);
+      background: rgba(255, 255, 255, 0.94);
       border-radius: 18px;
       box-shadow: var(--shadow-sm);
     }
@@ -640,7 +648,7 @@
     .page-wrap {
       position: relative;
       background: #fff;
-      box-shadow: 0 4px 18px rgba(0,0,0,0.12);
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
       margin-bottom: 16px;
       border-radius: 2px;
       flex-shrink: 0;
@@ -659,6 +667,26 @@
       display: none;
     }
 
+    /* Japanese fallback text overlay */
+    .jp-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      display: none;
+      overflow: hidden;
+    }
+    .jp-overlay.active { display: block; }
+    .jp-overlay span {
+      position: absolute;
+      white-space: pre;
+      color: #1c1c1e;
+      font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      background: rgba(255, 255, 255, 0.88);
+      transform-origin: 0 0;
+      line-height: 1;
+    }
+
     /* Text Layer */
     .text-layer {
       position: absolute;
@@ -674,7 +702,7 @@
       white-space: pre;
       transform-origin: 0 0;
     }
-    .text-layer ::selection { background: rgba(0,122,255,0.32); color: transparent; }
+    .text-layer ::selection { background: rgba(0, 122, 255, 0.32); color: transparent; }
 
     body.mode-text .text-layer {
       z-index: 25;
@@ -711,7 +739,7 @@
     body.mode-text .live-canvas { pointer-events: none !important; }
     body.mode-lasso .live-canvas { touch-action: none; }
 
-    /* Topmost Annotation Layer (z-index: 26) */
+    /* Topmost Annotation Layer (z-index: 26), never blocks stylus */
     .annot-layer {
       position: absolute;
       inset: 0;
@@ -722,15 +750,13 @@
       position: absolute;
       background: rgba(255, 214, 10, 0.36);
       border-bottom: 1.5px solid rgba(255, 179, 0, 0.7);
-      pointer-events: auto;
-      cursor: pointer;
+      pointer-events: none;
     }
-    body.mode-text .hl-box { pointer-events: none; }
-    .hl-box.st-review { background: rgba(0,122,255,0.22); border-bottom-color: rgba(0,122,255,0.7); }
-    .hl-box.st-done { background: rgba(52,199,89,0.24); border-bottom-color: rgba(52,199,89,0.7); }
-    .hl-box.st-rejected { background: rgba(142,142,147,0.22); border-bottom-color: rgba(142,142,147,0.65); }
+    .hl-box.st-reviewing { background: rgba(0, 122, 255, 0.22); border-bottom-color: rgba(0, 122, 255, 0.7); }
+    .hl-box.st-resolved { background: rgba(52, 199, 89, 0.24); border-bottom-color: rgba(52, 199, 89, 0.7); }
+    .hl-box.st-rejected { background: rgba(142, 142, 147, 0.22); border-bottom-color: rgba(142, 142, 147, 0.65); }
 
-    .comment-pin {
+    .annot-pin {
       position: absolute;
       min-width: 24px;
       height: 24px;
@@ -743,17 +769,18 @@
       align-items: center;
       justify-content: center;
       gap: 2px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.24);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
       border: 1.5px solid #fff;
       pointer-events: auto;
       cursor: pointer;
       transform: translate(-50%, -50%);
       z-index: 28;
     }
-    .comment-pin.st-open { background: var(--st-open); }
-    .comment-pin.st-review { background: var(--st-review); }
-    .comment-pin.st-done { background: var(--st-done); }
-    .comment-pin.st-rejected { background: var(--st-rejected); }
+    body.is-drawing .annot-pin { pointer-events: none !important; }
+    .annot-pin.st-open { background: var(--st-open); }
+    .annot-pin.st-reviewing { background: var(--st-reviewing); }
+    .annot-pin.st-resolved { background: var(--st-resolved); }
+    .annot-pin.st-rejected { background: var(--st-rejected); }
 
     /* ===== OOM-Safe GoodNotes-Style Lasso Overlay ===== */
     @keyframes march {
@@ -804,7 +831,7 @@
       border-radius: 50%;
       background: #fff;
       border: 2.2px solid var(--accent);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
       transform: translate(-50%, -50%);
       pointer-events: auto;
       touch-action: none;
@@ -825,10 +852,10 @@
       gap: 4px;
       padding: 5px 9px;
       border-radius: 999px;
-      background: rgba(255,255,255,0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
-      border: 0.5px solid rgba(60,60,67,0.18);
+      border: 0.5px solid rgba(60, 60, 67, 0.18);
       box-shadow: var(--shadow-md);
       z-index: 44;
       white-space: nowrap;
@@ -852,12 +879,12 @@
     #comment-popover {
       position: fixed;
       z-index: 360;
-      width: 310px;
-      max-height: 430px;
-      background: rgba(255,255,255,0.97);
+      width: 316px;
+      max-height: 440px;
+      background: rgba(255, 255, 255, 0.97);
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border: 0.5px solid rgba(60,60,67,0.2);
+      border: 0.5px solid rgba(60, 60, 67, 0.2);
       border-radius: 16px;
       padding: 12px;
       box-shadow: var(--shadow-md);
@@ -872,7 +899,7 @@
       flex: 1;
       height: 26px;
       border-radius: 999px;
-      border: 1px solid rgba(60,60,67,0.18);
+      border: 1px solid rgba(60, 60, 67, 0.18);
       background: #f2f2f7;
       color: var(--sub);
       font-size: 11px;
@@ -880,8 +907,8 @@
       cursor: pointer;
     }
     .cp-st-btn.active[data-st="open"] { background: var(--st-open); color: #fff; border-color: var(--st-open); }
-    .cp-st-btn.active[data-st="review"] { background: var(--st-review); color: #fff; border-color: var(--st-review); }
-    .cp-st-btn.active[data-st="done"] { background: var(--st-done); color: #fff; border-color: var(--st-done); }
+    .cp-st-btn.active[data-st="reviewing"] { background: var(--st-reviewing); color: #fff; border-color: var(--st-reviewing); }
+    .cp-st-btn.active[data-st="resolved"] { background: var(--st-resolved); color: #fff; border-color: var(--st-resolved); }
     .cp-st-btn.active[data-st="rejected"] { background: var(--st-rejected); color: #fff; border-color: var(--st-rejected); }
 
     .cp-quote {
@@ -891,7 +918,7 @@
       border-left: 3px solid var(--accent);
       padding: 6px 8px;
       border-radius: 6px;
-      max-height: 64px;
+      max-height: 60px;
       overflow-y: auto;
       user-select: text;
       -webkit-user-select: text;
@@ -905,7 +932,7 @@
     }
     .cp-reply {
       background: #f7f8fa;
-      border: 0.5px solid rgba(60,60,67,0.12);
+      border: 0.5px solid rgba(60, 60, 67, 0.12);
       border-radius: 9px;
       padding: 6px 9px;
       font-size: 12px;
@@ -914,9 +941,9 @@
     }
     #cp-input {
       width: 100%;
-      height: 60px;
+      height: 58px;
       border-radius: 9px;
-      border: 1px solid rgba(60,60,67,0.2);
+      border: 1px solid rgba(60, 60, 67, 0.2);
       padding: 7px 9px;
       font-size: 12.5px;
       font-family: inherit;
@@ -932,7 +959,7 @@
       position: fixed;
       inset: 0;
       z-index: 420;
-      background: rgba(0,0,0,0.34);
+      background: rgba(0, 0, 0, 0.34);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       display: none;
@@ -945,10 +972,10 @@
       width: 100%;
       max-width: 780px;
       max-height: 82vh;
-      background: rgba(248,249,252,0.97);
+      background: rgba(248, 249, 252, 0.97);
       border-radius: 20px;
-      border: 0.5px solid rgba(60,60,67,0.18);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.24);
+      border: 0.5px solid rgba(60, 60, 67, 0.18);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.24);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -975,7 +1002,7 @@
     .doc-card {
       background: #fff;
       border-radius: 14px;
-      border: 1px solid rgba(60,60,67,0.12);
+      border: 1px solid rgba(60, 60, 67, 0.12);
       padding: 12px;
       display: flex;
       flex-direction: column;
@@ -990,7 +1017,7 @@
       flex: 1;
       height: 26px;
       border-radius: 7px;
-      border: 0.5px solid rgba(60,60,67,0.15);
+      border: 0.5px solid rgba(60, 60, 67, 0.15);
       background: #f8f9fb;
       font-size: 11px;
       font-weight: 600;
@@ -1002,9 +1029,9 @@
 <div id="app">
   <!-- ===== 2-Row Fixed Header ===== -->
   <header id="header">
-    <!-- Row 1: Sidebar, Open PDF, Opened PDFs Modal, Tabs, Undo/Redo, Export -->
+    <!-- Row 1: Sidebar, + PDF, Open PDFs Modal, Scrollable Tabs (No logo text, no zoom %) -->
     <div class="h-row h-row-1">
-      <button class="icon-btn" id="btn-sidebar" title="サイドバー切替（サムネイル・コメント）" aria-label="サイドバー切替">
+      <button class="icon-btn" id="btn-sidebar" title="サイドバー切替（サムネイル・注釈）" aria-label="サイドバー切替">
         <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
           <rect x="3" y="4" width="18" height="16" rx="3"></rect>
           <line x1="9" y1="4" x2="9" y2="20"></line>
@@ -1015,33 +1042,31 @@
       <input type="file" id="file-input" accept="application/pdf,.pdf" multiple hidden />
 
       <button class="pill-btn" id="btn-list" title="開いているPDF一覧">
-        <span>一覧</span>
+        <span>開いているPDF一覧</span>
         <span class="badge" id="open-count">0</span>
       </button>
 
       <div class="tabs-bar" id="tabs-bar"></div>
-
-      <div class="grp">
-        <button class="icon-btn" id="btn-undo" title="取り消す" aria-label="取り消す" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 14L4 9l5-5"></path>
-            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
-          </svg>
-        </button>
-        <button class="icon-btn" id="btn-redo" title="やり直す" aria-label="やり直す" disabled>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M15 14l5-5-5-5"></path>
-            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path>
-          </svg>
-        </button>
-        <button class="pill-btn" id="btn-export" title="注釈付きPDFを書き出し">書き出し</button>
-      </div>
     </div>
 
-    <!-- Row 2: 5 Icon-Only Tools, Color Swatches + Custom Color, 3 Thickness Presets, Split / Page / JP -->
+    <!-- Row 2: Icon-Only Tools, Colors, 3 Width Presets, Undo/Redo, Right Controls (Split / Page / JP / Export) -->
     <div class="h-row h-row-2">
-      <div class="grp grp-center">
+      <div class="grp">
         <div class="tool-capsule" role="tablist">
+          <button class="tool-btn" data-tool="text" title="テキスト選択・コピー・コメント" aria-label="テキスト選択">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="4 7 4 4 20 4 20 7"></polyline>
+              <line x1="9" y1="20" x2="15" y2="20"></line>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+            </svg>
+          </button>
+          <button class="tool-btn" data-tool="lasso" title="投げ縄ツール" aria-label="投げ縄ツール">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <ellipse cx="13" cy="9.5" rx="7.5" ry="5" transform="rotate(-16 13 9.5)" stroke-dasharray="3.2 2.4"></ellipse>
+              <circle cx="8" cy="14.5" r="1.6" fill="currentColor" stroke="none"></circle>
+              <path d="M7.8 15.6c-1.8 1.5-2.6 3.5-1.1 5.1 1.2 1.2 3.3 0.7 4.4-0.6"></path>
+            </svg>
+          </button>
           <button class="tool-btn active" data-tool="pen" title="ペン（長押しで直線・平行・図形スナップ）" aria-label="ペン">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
@@ -1057,20 +1082,6 @@
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"></path>
               <path d="M22 21H7"></path>
-            </svg>
-          </button>
-          <button class="tool-btn" data-tool="lasso" title="投げ縄ツール" aria-label="投げ縄ツール">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <ellipse cx="13" cy="9.5" rx="7.5" ry="5" transform="rotate(-16 13 9.5)" stroke-dasharray="3.2 2.4"></ellipse>
-              <circle cx="8" cy="14.5" r="1.6" fill="currentColor" stroke="none"></circle>
-              <path d="M7.8 15.6c-1.8 1.5-2.6 3.5-1.1 5.1 1.2 1.2 3.3 0.7 4.4-0.6"></path>
-            </svg>
-          </button>
-          <button class="tool-btn" data-tool="text" title="テキスト選択・コピー・コメント" aria-label="テキスト選択">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <polyline points="4 7 4 4 20 4 20 7"></polyline>
-              <line x1="9" y1="20" x2="15" y2="20"></line>
-              <line x1="12" y1="4" x2="12" y2="20"></line>
             </svg>
           </button>
         </div>
@@ -1091,17 +1102,31 @@
           <button class="preset-btn" data-slot="1"><span class="preset-dot"></span><span class="preset-val"></span></button>
           <button class="preset-btn" data-slot="2"><span class="preset-dot"></span><span class="preset-val"></span></button>
         </div>
+
+        <button class="icon-btn" id="btn-undo" title="取り消す" aria-label="取り消す" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 14L4 9l5-5"></path>
+            <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btn-redo" title="やり直す" aria-label="やり直す" disabled>
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 14l5-5-5-5"></path>
+            <path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path>
+          </svg>
+        </button>
       </div>
 
       <div class="grp">
         <button class="pill-btn" id="btn-split" title="2画面分割切替">2画面</button>
         <div class="page-pill" id="page-counter">0 / 0</div>
-        <button class="pill-btn" id="btn-jp" title="日本語表示モード切替">日本語:自動</button>
+        <button class="pill-btn" id="btn-jp" title="日本語テキスト補完表示">日本語表示</button>
+        <button class="pill-btn primary" id="btn-export" title="注釈付きPDFを書き出し">書き出し</button>
       </div>
     </div>
   </header>
 
-  <!-- Thickness Slider Popover -->
+  <!-- Width Slider Popover -->
   <div id="stroke-popover">
     <div class="preview-well"><div id="stroke-preview-dot"></div></div>
     <div style="display:flex;flex-direction:column;gap:4px;">
@@ -1133,8 +1158,8 @@
     </div>
     <div class="cp-statuses" id="cp-statuses">
       <button class="cp-st-btn" data-st="open">未対応</button>
-      <button class="cp-st-btn" data-st="review">確認中</button>
-      <button class="cp-st-btn" data-st="done">完了</button>
+      <button class="cp-st-btn" data-st="reviewing">確認中</button>
+      <button class="cp-st-btn" data-st="resolved">完了</button>
       <button class="cp-st-btn" data-st="rejected">却下</button>
     </div>
     <div class="cp-quote" id="cp-quote" style="display:none;"></div>
@@ -1154,12 +1179,10 @@
     <aside id="sidebar" class="collapsed">
       <div class="sb-tabs">
         <button class="sb-tab active" data-tab="pages">ページ</button>
-        <button class="sb-tab" data-tab="comments">コメント</button>
-        <button class="sb-tab" data-tab="docs">PDF一覧</button>
+        <button class="sb-tab" data-tab="comments">注釈一覧</button>
       </div>
       <div class="sb-body" id="sb-pages"></div>
       <div class="sb-body" id="sb-comments" style="display:none;"></div>
-      <div class="sb-body" id="sb-docs" style="display:none;"></div>
     </aside>
 
     <div id="panes">
@@ -1210,7 +1233,7 @@
 (() => {
   'use strict';
 
-  // Global error guards to prevent unhandled crashes in sandbox / iPad Safari
+  // ===== Global Error Guards & PDF.js Worker Config =====
   window.addEventListener('error', (e) => {
     try { console.warn('[PDF Studio Pro]', e.message || e); } catch (_) {}
   });
@@ -1219,11 +1242,11 @@
   });
   try {
     if (window.pdfjsLib && window.pdfjsLib.GlobalWorkerOptions) {
-      window.pdfjsLib.GlobalWorkerOptions.workerSrc = '';
+      window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
     }
   } catch (_) {}
 
-  // ===== Safe Sandbox Wrappers (Zero SecurityError in iframes & iPad Safari) =====
+  // ===== Safe Sandbox Storage Wrappers (Zero SecurityError in iframes & iPad Safari) =====
   const memLS = new Map();
   const safeStorage = {
     get(key) {
@@ -1234,18 +1257,19 @@
     },
   };
 
-  const memIDB = { pdfs: new Map(), annots: new Map(), meta: new Map() };
+  const memIDB = { pdfs: new Map(), annots: new Map(), prefs: new Map(), meta: new Map() };
   let dbPromise = null;
   function getDB() {
     if (dbPromise) return dbPromise;
     dbPromise = new Promise((resolve) => {
       try {
         if (!window.indexedDB) return resolve(null);
-        const req = window.indexedDB.open('PDFStudioProWeb_v5', 1);
+        const req = window.indexedDB.open('PDFStudioProWeb_v6', 1);
         req.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains('pdfs')) db.createObjectStore('pdfs', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('annots')) db.createObjectStore('annots', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('prefs')) db.createObjectStore('prefs', { keyPath: 'key' });
           if (!db.objectStoreNames.contains('meta')) db.createObjectStore('meta', { keyPath: 'key' });
         };
         req.onsuccess = () => resolve(req.result);
@@ -1307,39 +1331,38 @@
     showToast('コピーに失敗しました');
   }
 
-  // Block Safari page-level pinch so header never zooms
-  ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
-    document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
-  });
-
   // ===== Constants & Helpers =====
   const MAX_BASE_DIM = 1800;
   const MAX_HD_DIM = 2048;
-  const MAX_INK_DIM = 2400; // Retina up to 2.5x, max side 2400px for crisp thin strokes
+  const MAX_INK_DIM = 2048;
   const MAX_LASSO_DIM = 1024;
   const MAX_UNDO = 35;
   const MIN_ZOOM = 0.5;
   const MAX_ZOOM = 4.5;
   const HOLD_SNAP_MS = 420;
   const HOLD_STILL_PX = 6;
-  const PREFS_KEY = 'pdf_studio_prefs_v5';
+  const PREFS_KEY = 'pdf_studio_prefs_v6';
   const STATUS_MAP = {
-    open: { label: '未対応', cls: 'open' },
-    review: { label: '確認中', cls: 'review' },
-    done: { label: '完了', cls: 'done' },
-    rejected: { label: '却下', cls: 'rejected' },
+    open: { label: '未対応', icon: '💬' },
+    reviewing: { label: '確認中', icon: '👀' },
+    resolved: { label: '完了', icon: '✓' },
+    rejected: { label: '却下', icon: '✕' },
   };
   const COLORS = ['#1c1c1e', '#007aff', '#ff3b30', '#34c759', '#ffcc00'];
 
   let uidSeq = 1;
   const uid = (p = 'id') => `${p}_${Date.now().toString(36)}_${uidSeq++}`;
-  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const clamp = (v, min, max) => {
+    if (!Number.isFinite(v)) return min;
+    return Math.max(min, Math.min(max, v));
+  };
   const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const fmtTime = (ts) => {
     const d = new Date(ts || Date.now());
     const p = (n) => String(n).padStart(2, '0');
     return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
   };
+  const yieldMain = (ms = 12) => new Promise((r) => setTimeout(r, ms));
 
   function cloneStroke(s) {
     return {
@@ -1359,7 +1382,7 @@
       isNative: Boolean(a.isNative),
       text: a.text || '',
       comment: a.comment || '',
-      status: a.status || 'open',
+      status: STATUS_MAP[a.status] ? a.status : 'open',
       replies: (a.replies || []).map((r) => ({ ...r })),
       rects: (a.rects || []).map((r) => ({ x: r.x, y: r.y, w: r.w, h: r.h })),
     };
@@ -1388,7 +1411,7 @@
   const prefs = {
     tool: 'pen',
     color: '#1c1c1e',
-    jpMode: 'auto',
+    jpRecover: false,
     presets: {
       pen: [1.5, 2.5, 5.0],
       highlighter: [12.0, 20.0, 30.0],
@@ -1397,27 +1420,34 @@
     activeSlot: { pen: 0, highlighter: 1, eraser: 1 },
   };
 
-  function loadPrefs() {
+  async function loadPrefs() {
+    let d = null;
     try {
       const raw = safeStorage.get(PREFS_KEY);
-      if (!raw) return;
-      const d = JSON.parse(raw);
-      if (d.tool) prefs.tool = d.tool;
-      if (d.color) prefs.color = d.color;
-      if (d.jpMode) prefs.jpMode = d.jpMode;
-      ['pen', 'highlighter', 'eraser'].forEach((t) => {
-        if (Array.isArray(d.presets && d.presets[t]) && d.presets[t].length === 3) {
-          prefs.presets[t] = d.presets[t].map((n) => Number(n) || 2);
-        }
-        if (d.activeSlot && d.activeSlot[t] >= 0 && d.activeSlot[t] <= 2) {
-          prefs.activeSlot[t] = d.activeSlot[t];
-        }
-      });
+      if (raw) d = JSON.parse(raw);
     } catch (_) {}
+    if (!d) {
+      const rec = await safeIDB.get('prefs', 'main');
+      if (rec && rec.data) d = rec.data;
+    }
+    if (!d) return;
+    if (d.tool) prefs.tool = d.tool;
+    if (d.color) prefs.color = d.color;
+    if (typeof d.jpRecover === 'boolean') prefs.jpRecover = d.jpRecover;
+    for (let i = 0; i < 3; i++) {
+      const t = ['pen', 'highlighter', 'eraser'][i];
+      if (Array.isArray(d.presets && d.presets[t]) && d.presets[t].length === 3) {
+        prefs.presets[t] = d.presets[t].map((n) => clamp(Number(n) || 2, 0.5, 48));
+      }
+      if (d.activeSlot && d.activeSlot[t] >= 0 && d.activeSlot[t] <= 2) {
+        prefs.activeSlot[t] = d.activeSlot[t];
+      }
+    }
   }
 
   function savePrefs() {
-    safeStorage.set(PREFS_KEY, JSON.stringify(prefs));
+    try { safeStorage.set(PREFS_KEY, JSON.stringify(prefs)); } catch (_) {}
+    safeIDB.put('prefs', { key: 'main', data: JSON.parse(JSON.stringify(prefs)) });
   }
 
   function getActiveThicknessTool() {
@@ -1465,6 +1495,9 @@
     selEl: document.getElementById(`pane-sel-${i}`),
     pgEl: document.getElementById(`pane-pg-${i}`),
     renderTimer: null,
+    hdTimer: null,
+    renderGen: 0,
+    queueRunning: false,
   }));
 
   const getDoc = (id) => state.docs.find((d) => d.id === id) || null;
@@ -1484,7 +1517,7 @@
           annots: p.annots.map(cloneAnnot),
         })),
       });
-    }, 500));
+    }, 450));
   }
 
   function saveWorkspaceMeta() {
@@ -1516,11 +1549,11 @@
     clearLasso();
     doc.historyIdx = idx;
     const snap = doc.history[idx];
-    doc.pages.forEach((p, i) => {
-      if (!snap[i]) return;
-      p.strokes = snap[i].strokes.map(cloneStroke);
-      p.annots = snap[i].annots.map(cloneAnnot);
-    });
+    for (let i = 0; i < doc.pages.length; i++) {
+      if (!snap[i]) continue;
+      doc.pages[i].strokes = snap[i].strokes.map(cloneStroke);
+      doc.pages[i].annots = snap[i].annots.map(cloneAnnot);
+    }
     syncDocPanes(doc.id);
     renderSidebar();
     updateUndoUI();
@@ -1545,7 +1578,7 @@
     document.getElementById('btn-redo').disabled = !doc || doc.historyIdx >= doc.history.length - 1;
   }
 
-  // ===== Built-in Sample PDF Generator =====
+  // ===== Built-in Multi-Page Sample PDF Generator =====
   async function generateSamplePdfBytes() {
     if (window.PDFLib) {
       try {
@@ -1557,35 +1590,34 @@
         const p1 = pdf.addPage([595, 842]);
         p1.drawRectangle({ x: 40, y: 740, width: 515, height: 64, color: rgb(0.94, 0.96, 1), borderColor: rgb(0.78, 0.85, 0.98), borderWidth: 1 });
         p1.drawText('PDF Studio Pro Web - Sample Document', { x: 56, y: 778, size: 17, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p1.drawText('Page 1 / 2  |  GoodNotes-Style Thin Ink & Parallel Shape Snapping', { x: 56, y: 754, size: 10.5, font, color: rgb(0.38, 0.42, 0.48) });
+        p1.drawText('Page 1 / 2  |  Smooth Thin Pen, Parallel Snap & Hole-Free Highlighter', { x: 56, y: 754, size: 10.5, font, color: rgb(0.38, 0.42, 0.48) });
 
-        const lines1 = [
-          '1. Ultra-Smooth GoodNotes-Style Thin Pen:',
-          '   Write fine notes or Kanji with One-Euro tremor filtering + Catmull-Rom',
-          '   cubic Bezier spline interpolation at crisp Retina resolution.',
+        const lines = [
+          '1. GoodNotes-Style Thin Pen:',
+          '   One-Euro tremor filtering + Catmull-Rom cubic Bezier splines.',
           '',
           '2. Hold-to-Snap Shapes & Parallel Line Snapping:',
-          '   Draw a line, circle, rectangle, or triangle and hold still for 0.4s.',
-          '   Draw a second line near the same angle to snap parallel with a cyan guide!',
+          '   Draw a line, rectangle, circle, or triangle and hold still for 0.4s.',
+          '   Draw near an existing line angle (+/-8.5 deg) to snap parallel!',
           '',
-          '3. Text Selection, Copy & Threaded Status Comments:',
-          '   Select the Text tool (T) to highlight, copy, or add status comments.',
+          '3. Hole-Free Highlighter & Fast Eraser:',
+          '   Smooth translucent strokes with zero WebKit dropout holes.',
+          '',
+          '4. Text Selection & Threaded Status Comments:',
+          '   Switch to Text mode (T) to copy, highlight, or add status comments.',
         ];
         let y = 700;
-        for (const ln of lines1) {
-          if (ln) p1.drawText(ln, { x: 48, y, size: 11.5, font, color: rgb(0.14, 0.14, 0.16) });
-          y -= 22;
+        for (let i = 0; i < lines.length; i++) {
+          if (lines[i]) p1.drawText(lines[i], { x: 48, y, size: 11.5, font, color: rgb(0.14, 0.14, 0.16) });
+          y -= 21;
         }
-
-        // Reference slanted guide line on Page 1 for immediate parallel snapping test
-        p1.drawLine({ start: { x: 64, y: 390 }, end: { x: 420, y: 455 }, thickness: 1.2, color: rgb(0.65, 0.72, 0.85) });
-        p1.drawText('Practice drawing a parallel line below this slanted reference line:', { x: 64, y: 370, size: 10, font, color: rgb(0.45, 0.48, 0.55) });
+        p1.drawLine({ start: { x: 64, y: 370 }, end: { x: 420, y: 435 }, thickness: 1.4, color: rgb(0.55, 0.65, 0.85) });
+        p1.drawText('Reference slanted line for parallel snapping practice:', { x: 64, y: 348, size: 10, font, color: rgb(0.45, 0.48, 0.55) });
 
         const p2 = pdf.addPage([595, 842]);
-        p2.drawText('Page 2 / 2 - Diagram & Shape Snapping Canvas', { x: 48, y: 780, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p2.drawText('Hold after drawing lines, circles, rectangles, or triangles to snap.', { x: 48, y: 752, size: 11, font, color: rgb(0.35, 0.38, 0.42) });
-        p2.drawRectangle({ x: 48, y: 120, width: 499, height: 600, color: rgb(0.995, 0.996, 1), borderColor: rgb(0.84, 0.87, 0.92), borderWidth: 1 });
-        for (let gy = 160; gy < 720; gy += 32) {
+        p2.drawText('Page 2 / 2 - Diagram & Shape Snapping Sheet', { x: 48, y: 780, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
+        p2.drawRectangle({ x: 48, y: 120, width: 499, height: 610, color: rgb(0.995, 0.996, 1), borderColor: rgb(0.84, 0.87, 0.92), borderWidth: 1 });
+        for (let gy = 160; gy < 730; gy += 32) {
           p2.drawLine({ start: { x: 48, y: gy }, end: { x: 547, y: gy }, thickness: 0.4, color: rgb(0.9, 0.92, 0.96) });
         }
         return await pdf.save();
@@ -1615,22 +1647,30 @@ startxref
     return new TextEncoder().encode(raw);
   }
 
-  // ===== Open PDF Document & Extract Annotations =====
+  // ===== Load PDF Document (Worker with automatic disableWorker fallback) =====
+  async function loadPdfDocument(u8) {
+    const baseOpts = {
+      cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
+      cMapPacked: true,
+      standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/',
+      useSystemFonts: true,
+    };
+    try {
+      const task = window.pdfjsLib.getDocument({ ...baseOpts, data: new Uint8Array(u8.slice(0)) });
+      return await task.promise;
+    } catch (_) {
+      const task = window.pdfjsLib.getDocument({ ...baseOpts, data: new Uint8Array(u8.slice(0)), disableWorker: true });
+      return await task.promise;
+    }
+  }
+
   async function openPdfBytes(bytes, name, existingId = null, skipAssign = false) {
     if (!window.pdfjsLib) {
       showToast('PDF.js の読み込みに失敗しました');
       return null;
     }
     const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
-    const task = window.pdfjsLib.getDocument({
-      data: new Uint8Array(u8.slice(0)),
-      disableWorker: true,
-      cMapUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/cmaps/',
-      cMapPacked: true,
-      standardFontDataUrl: 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/standard_fonts/',
-      useSystemFonts: true,
-    });
-    const proxy = await task.promise;
+    const proxy = await loadPdfDocument(u8);
     const docId = existingId || uid('doc');
     const saved = await safeIDB.get('annots', docId);
 
@@ -1647,7 +1687,8 @@ startxref
         try {
           const pdfAnnots = await pg.getAnnotations({ intent: 'display' });
           const popups = new Map();
-          for (const a of pdfAnnots) {
+          for (let j = 0; j < pdfAnnots.length; j++) {
+            const a = pdfAnnots[j];
             if (a.subtype === 'Popup') {
               const pid = a.parentId || a.inReplyTo;
               const txt = (a.contentsObj && a.contentsObj.str) || a.contents || '';
@@ -1693,6 +1734,7 @@ startxref
         strokes: (savedPg && Array.isArray(savedPg.strokes)) ? savedPg.strokes.map(cloneStroke) : [],
         annots,
       });
+      if (i % 6 === 0) await yieldMain(8);
     }
 
     const doc = {
@@ -1717,27 +1759,7 @@ startxref
     }
     renderTabs();
     syncPaneSelectors();
-    generateThumbs(doc);
     return doc;
-  }
-
-  async function generateThumbs(doc) {
-    for (let i = 0; i < doc.pages.length; i++) {
-      try {
-        const pg = await doc.proxy.getPage(i + 1);
-        const vp1 = pg.getViewport({ scale: 1 });
-        const vp = pg.getViewport({ scale: 160 / vp1.width });
-        const c = document.createElement('canvas');
-        c.width = Math.max(1, Math.floor(vp.width));
-        c.height = Math.max(1, Math.floor(vp.height));
-        const ctx = c.getContext('2d');
-        ctx.fillStyle = '#fff';
-        ctx.fillRect(0, 0, c.width, c.height);
-        await pg.render({ canvasContext: ctx, viewport: vp }).promise;
-        doc.thumbs.set(i, c.toDataURL('image/jpeg', 0.75));
-      } catch (_) {}
-    }
-    renderSidebar();
   }
 
   function closeDoc(docId) {
@@ -1747,7 +1769,9 @@ startxref
     safeIDB.del('pdfs', docId);
     safeIDB.del('annots', docId);
     const fallback = state.docs[0] ? state.docs[0].id : null;
-    panes.forEach((p) => { if (p.docId === docId) assignDocToPane(p, fallback); });
+    for (let i = 0; i < panes.length; i++) {
+      if (panes[i].docId === docId) assignDocToPane(panes[i], fallback);
+    }
     saveWorkspaceMeta();
     renderTabs();
     syncPaneSelectors();
@@ -1755,7 +1779,7 @@ startxref
     if (document.getElementById('list-modal').classList.contains('open')) renderListModal();
   }
 
-  // ===== 1. GoodNotes-Style Thin Ink Engine (One-Euro Filter + Catmull-Rom Cubic Bezier) =====
+  // ===== 1. GoodNotes-Style Thin Ink Engine (One-Euro + Catmull-Rom Cubic Bezier) =====
   class OneEuro2D {
     constructor(minCutoff = 1.6, beta = 0.035, dCutoff = 1.0) {
       this.minCutoff = minCutoff;
@@ -1768,16 +1792,20 @@ startxref
       this.tPrev = null;
     }
     alpha(cutoff, dt) {
-      const tau = 1.0 / (2 * Math.PI * cutoff);
-      return 1.0 / (1.0 + tau / Math.max(1e-4, dt));
+      const tau = 1.0 / (2 * Math.PI * Math.max(0.01, cutoff));
+      return 1.0 / (1.0 + tau / Math.max(0.001, dt));
     }
     filter(x, y, tMs) {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) {
+        return { x: this.xPrev || 0, y: this.yPrev || 0 };
+      }
+      const t = Number.isFinite(tMs) ? tMs : performance.now();
       if (this.tPrev === null) {
-        this.xPrev = x; this.yPrev = y; this.tPrev = tMs;
+        this.xPrev = x; this.yPrev = y; this.tPrev = t;
         return { x, y };
       }
-      const dt = clamp((tMs - this.tPrev) / 1000, 0.001, 0.05);
-      this.tPrev = tMs;
+      const dt = Math.max(0.001, Math.min(0.1, (t - this.tPrev) / 1000));
+      this.tPrev = t;
       const dx = (x - this.xPrev) / dt;
       const dy = (y - this.yPrev) / dt;
       const ad = this.alpha(this.dCutoff, dt);
@@ -1803,7 +1831,7 @@ startxref
   }
 
   function cappedInkSize(cssW, cssH) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     let w = Math.max(1, Math.round(cssW * dpr));
     let h = Math.max(1, Math.round(cssH * dpr));
     if (w > MAX_INK_DIM || h > MAX_INK_DIM) {
@@ -1816,9 +1844,12 @@ startxref
 
   function getStrokeBBox(s) {
     if (s._bbox) return s._bbox;
-    const pad = (s.width || 2) * 0.55;
+    const pad = (s.width || 2) * 0.6;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const p of (s.points || [])) {
+    const pts = s.points || [];
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i];
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
       if (p.x < minX) minX = p.x;
       if (p.x > maxX) maxX = p.x;
       if (p.y < minY) minY = p.y;
@@ -1829,96 +1860,7 @@ startxref
     return s._bbox;
   }
 
-  // Catmull-Rom to Cubic Bezier spline interpolation for freehand strokes, crisp geometry for snapped shapes
-  function getStrokePath(s, force = false) {
-    if (s._path && !force) return s._path;
-    const p2d = new Path2D();
-    const pts = s.points || [];
-
-    if (s.shapeType === 'line' && pts.length >= 2) {
-      p2d.moveTo(pts[0].x, pts[0].y);
-      p2d.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
-      s._path = p2d;
-      return p2d;
-    }
-
-    if (s.shapeType === 'ellipse' && s.shapeMeta) {
-      const { cx, cy, rx, ry, rot = 0 } = s.shapeMeta;
-      p2d.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), rot, 0, Math.PI * 2);
-      s._path = p2d;
-      return p2d;
-    }
-
-    if ((s.shapeType === 'rect' || s.shapeType === 'triangle') && s.shapeMeta && Array.isArray(s.shapeMeta.corners)) {
-      const c = s.shapeMeta.corners;
-      if (c.length >= 3) {
-        p2d.moveTo(c[0].x, c[0].y);
-        for (let i = 1; i < c.length; i++) p2d.lineTo(c[i].x, c[i].y);
-        p2d.closePath();
-        s._path = p2d;
-        return p2d;
-      }
-    }
-
-    // Highlighter: width-proportional decimation + guarded midpoint quadratic curves (no Catmull-Rom overshoot)
-    if (s.tool === 'highlighter') {
-      const dec = decimateHighlighterPoints(pts, s.width || 16);
-      if (dec.length === 1) {
-        p2d.arc(dec[0].x, dec[0].y, Math.max(1, (s.width || 16) * 0.5), 0, Math.PI * 2);
-      } else if (dec.length === 2) {
-        p2d.moveTo(dec[0].x, dec[0].y);
-        p2d.lineTo(dec[1].x, dec[1].y);
-      } else if (dec.length > 2) {
-        p2d.moveTo(dec[0].x, dec[0].y);
-        for (let i = 1; i < dec.length - 1; i++) {
-          const prev = dec[i - 1], cur = dec[i], next = dec[i + 1];
-          const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
-          const v2x = next.x - cur.x, v2y = next.y - cur.y;
-          const l1 = Math.hypot(v1x, v1y) || 1e-6;
-          const l2 = Math.hypot(v2x, v2y) || 1e-6;
-          const cosDeflect = (v1x * v2x + v1y * v2y) / (l1 * l2);
-          // Fall back to straight lineTo on sharp turns (< 120 deg interior angle) to prevent WebKit loop/hole artifacts
-          if (cosDeflect < 0.5) {
-            p2d.lineTo(cur.x, cur.y);
-          } else {
-            const mx = (cur.x + next.x) * 0.5;
-            const my = (cur.y + next.y) * 0.5;
-            p2d.quadraticCurveTo(cur.x, cur.y, mx, my);
-          }
-        }
-        p2d.lineTo(dec[dec.length - 1].x, dec[dec.length - 1].y);
-      }
-      s._path = p2d;
-      s._hlDec = dec;
-      return p2d;
-    }
-
-    if (pts.length === 1) {
-      p2d.arc(pts[0].x, pts[0].y, Math.max(0.45, (s.width || 2) * 0.5), 0, Math.PI * 2);
-    } else if (pts.length === 2) {
-      p2d.moveTo(pts[0].x, pts[0].y);
-      p2d.lineTo(pts[1].x, pts[1].y);
-    } else if (pts.length > 2) {
-      // Catmull-Rom spline converted to Cubic Bezier segments (tension = 0.5)
-      p2d.moveTo(pts[0].x, pts[0].y);
-      const n = pts.length;
-      for (let i = 0; i < n - 1; i++) {
-        const p0 = pts[Math.max(0, i - 1)];
-        const p1 = pts[i];
-        const p2 = pts[i + 1];
-        const p3 = pts[Math.min(n - 1, i + 2)];
-        const cp1x = p1.x + (p2.x - p0.x) / 6;
-        const cp1y = p1.y + (p2.y - p0.y) / 6;
-        const cp2x = p2.x - (p3.x - p1.x) / 6;
-        const cp2y = p2.y - (p3.y - p1.y) / 6;
-        p2d.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2.x, p2.y);
-      }
-    }
-    s._path = p2d;
-    return p2d;
-  }
-
-  // Drop consecutive points closer than max(3.0, width * 0.25) so thick highlighter strokes never self-fold in WebKit
+  // Strict bounded for-loop point decimation for thick highlighters (prevents WebKit self-folding holes)
   function decimateHighlighterPoints(pts, width) {
     if (!pts || pts.length <= 2) return pts ? pts.slice() : [];
     const minDist = Math.max(3.0, (width || 16) * 0.25);
@@ -1940,18 +1882,95 @@ startxref
     return out;
   }
 
-  // Reusable scratch offscreen canvas for 100% solid, hole-free translucent highlighter compositing
-  let hlScratchCanvas = null;
-  function getHlScratch(w, h) {
-    if (!hlScratchCanvas) hlScratchCanvas = document.createElement('canvas');
-    if (hlScratchCanvas.width !== w || hlScratchCanvas.height !== h) {
-      hlScratchCanvas.width = w;
-      hlScratchCanvas.height = h;
+  function getStrokePath(s, force = false) {
+    if (s._path2d && !force) return s._path2d;
+    const p2d = new Path2D();
+    const pts = s.points || [];
+
+    if (s.shapeType === 'line' && pts.length >= 2) {
+      p2d.moveTo(pts[0].x, pts[0].y);
+      p2d.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      s._path2d = p2d;
+      return p2d;
     }
-    return hlScratchCanvas;
+
+    if (s.shapeType === 'ellipse' && s.shapeMeta) {
+      const { cx, cy, rx, ry, rot = 0 } = s.shapeMeta;
+      p2d.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), rot, 0, Math.PI * 2);
+      s._path2d = p2d;
+      return p2d;
+    }
+
+    if ((s.shapeType === 'rect' || s.shapeType === 'triangle') && s.shapeMeta && Array.isArray(s.shapeMeta.corners)) {
+      const c = s.shapeMeta.corners;
+      if (c.length >= 3) {
+        p2d.moveTo(c[0].x, c[0].y);
+        for (let i = 1; i < c.length; i++) p2d.lineTo(c[i].x, c[i].y);
+        p2d.closePath();
+        s._path2d = p2d;
+        return p2d;
+      }
+    }
+
+    // Highlighter: decimated points + sharp-turn (< 120 deg) straight-line fallback
+    if (s.tool === 'highlighter') {
+      const dec = decimateHighlighterPoints(pts, s.width || 16);
+      if (dec.length === 1) {
+        p2d.arc(dec[0].x, dec[0].y, Math.max(1, (s.width || 16) * 0.5), 0, Math.PI * 2);
+      } else if (dec.length === 2) {
+        p2d.moveTo(dec[0].x, dec[0].y);
+        p2d.lineTo(dec[1].x, dec[1].y);
+      } else if (dec.length > 2) {
+        p2d.moveTo(dec[0].x, dec[0].y);
+        for (let i = 1; i < dec.length - 1; i++) {
+          const prev = dec[i - 1], cur = dec[i], next = dec[i + 1];
+          const v1x = cur.x - prev.x, v1y = cur.y - prev.y;
+          const v2x = next.x - cur.x, v2y = next.y - cur.y;
+          const l1 = Math.hypot(v1x, v1y) || 1e-6;
+          const l2 = Math.hypot(v2x, v2y) || 1e-6;
+          if ((v1x * v2x + v1y * v2y) / (l1 * l2) < 0.5) {
+            p2d.lineTo(cur.x, cur.y);
+          } else {
+            p2d.quadraticCurveTo(cur.x, cur.y, (cur.x + next.x) * 0.5, (cur.y + next.y) * 0.5);
+          }
+        }
+        p2d.lineTo(dec[dec.length - 1].x, dec[dec.length - 1].y);
+      }
+      s._path2d = p2d;
+      s._hlDec = dec;
+      return p2d;
+    }
+
+    // Pen: Catmull-Rom to Cubic Bezier spline
+    if (pts.length === 1) {
+      p2d.arc(pts[0].x, pts[0].y, Math.max(0.45, (s.width || 2) * 0.5), 0, Math.PI * 2);
+    } else if (pts.length === 2) {
+      p2d.moveTo(pts[0].x, pts[0].y);
+      p2d.lineTo(pts[1].x, pts[1].y);
+    } else if (pts.length > 2) {
+      p2d.moveTo(pts[0].x, pts[0].y);
+      const n = pts.length;
+      for (let i = 0; i < n - 1; i++) {
+        const p0 = pts[Math.max(0, i - 1)];
+        const p1 = pts[i];
+        const p2 = pts[i + 1];
+        const p3 = pts[Math.min(n - 1, i + 2)];
+        p2d.bezierCurveTo(
+          p1.x + (p2.x - p0.x) / 6,
+          p1.y + (p2.y - p0.y) / 6,
+          p2.x - (p3.x - p1.x) / 6,
+          p2.y - (p3.y - p1.y) / 6,
+          p2.x,
+          p2.y
+        );
+      }
+    }
+    s._path2d = p2d;
+    return p2d;
   }
 
-  // Draw a single highlighter stroke 100% opaque with solid joint caps at sharp turns
+  // Shared single offscreen scratch canvas for tightly-bounded hole-free highlighter compositing
+  const hlScratchCanvas = document.createElement('canvas');
   function drawOpaqueHighlighter(ctx, s, forcePath = false) {
     const p2d = getStrokePath(s, forcePath);
     setupInkCtx(ctx);
@@ -1964,7 +1983,6 @@ startxref
       ctx.fill(p2d);
     } else {
       ctx.stroke(p2d);
-      // Reinforce sharp-turn joints (< 135 deg) with solid circles to guarantee zero WebKit CoreGraphics holes
       const dec = s._hlDec || s.points;
       if (!s.shapeType && dec && dec.length > 2) {
         const r = (s.width || 16) * 0.5;
@@ -1984,6 +2002,34 @@ startxref
     }
   }
 
+  // Composite a single highlighter stroke using only its tight bounding box on hlScratchCanvas (zero full-page alloc)
+  function compositeHighlighterBBox(destCtx, s, scale, offsetX = 0, offsetY = 0, destW = 2048, destH = 2048) {
+    const bb = getStrokeBBox(s);
+    const pad = (s.width || 16) * 1.5;
+    const px = Math.max(0, Math.floor((bb.minX - pad) * scale + offsetX));
+    const py = Math.max(0, Math.floor((bb.minY - pad) * scale + offsetY));
+    const pw = Math.min(destW - px, Math.ceil((bb.maxX - bb.minX + pad * 2) * scale) + 2);
+    const ph = Math.min(destH - py, Math.ceil((bb.maxY - bb.minY + pad * 2) * scale) + 2);
+    if (pw < 2 || ph < 2) return;
+
+    if (hlScratchCanvas.width < pw) hlScratchCanvas.width = Math.min(MAX_INK_DIM, pw);
+    if (hlScratchCanvas.height < ph) hlScratchCanvas.height = Math.min(MAX_INK_DIM, ph);
+    const sw = Math.min(pw, hlScratchCanvas.width);
+    const sh = Math.min(ph, hlScratchCanvas.height);
+
+    const sctx = hlScratchCanvas.getContext('2d');
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+    sctx.clearRect(0, 0, sw, sh);
+    sctx.setTransform(scale, 0, 0, scale, offsetX - px, offsetY - py);
+    drawOpaqueHighlighter(sctx, s, false);
+    sctx.setTransform(1, 0, 0, 1, 0, 0);
+
+    destCtx.setTransform(1, 0, 0, 1, 0, 0);
+    destCtx.globalAlpha = 0.36;
+    destCtx.globalCompositeOperation = 'multiply';
+    destCtx.drawImage(hlScratchCanvas, 0, 0, sw, sh, px, py, sw, sh);
+  }
+
   function redrawInk(pv, excludeIds = null) {
     const c = pv.inkCanvas;
     if (!c || !c.width || !c.height) return;
@@ -1992,21 +2038,12 @@ startxref
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, c.width, c.height);
 
-    for (const s of pv.page.strokes) {
+    const strokes = pv.page.strokes;
+    for (let i = 0; i < strokes.length; i++) {
+      const s = strokes[i];
       if (excludeIds && excludeIds.has(s.id)) continue;
       if (s.tool === 'highlighter') {
-        const sc = getHlScratch(c.width, c.height);
-        const sctx = sc.getContext('2d');
-        sctx.setTransform(1, 0, 0, 1, 0, 0);
-        sctx.clearRect(0, 0, sc.width, sc.height);
-        sctx.setTransform(inkScale, 0, 0, inkScale, 0, 0);
-        drawOpaqueHighlighter(sctx, s, false);
-        sctx.setTransform(1, 0, 0, 1, 0, 0);
-
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.globalAlpha = 0.36;
-        ctx.globalCompositeOperation = 'multiply';
-        ctx.drawImage(sc, 0, 0);
+        compositeHighlighterBBox(ctx, s, inkScale, 0, 0, c.width, c.height);
       } else {
         const p2d = getStrokePath(s);
         ctx.setTransform(inkScale, 0, 0, inkScale, 0, 0);
@@ -2024,42 +2061,15 @@ startxref
     ctx.globalAlpha = 1.0;
     ctx.globalCompositeOperation = 'source-over';
   }
-    }
-    s._path = p2d;
-    return p2d;
-  }
-
-  function redrawInk(pv, excludeIds = null) {
-    const c = pv.inkCanvas;
-    if (!c || !c.width || !c.height) return;
-    const ctx = c.getContext('2d');
-    const inkScale = c.width / pv.page.baseWidth;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.clearRect(0, 0, c.width, c.height);
-
-    ctx.setTransform(inkScale, 0, 0, inkScale, 0, 0);
-    setupInkCtx(ctx);
-
-    for (const s of pv.page.strokes) {
-      if (excludeIds && excludeIds.has(s.id)) continue;
-      const p2d = getStrokePath(s);
-      ctx.globalAlpha = s.tool === 'highlighter' ? 0.36 : 1.0;
-      ctx.globalCompositeOperation = s.tool === 'highlighter' ? 'multiply' : 'source-over';
-      ctx.strokeStyle = s.color;
-      ctx.fillStyle = s.color;
-      ctx.lineWidth = s.width;
-      if (s.points.length === 1 && !s.shapeType) ctx.fill(p2d);
-      else ctx.stroke(p2d);
-    }
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-  }
 
   function syncDocPanes(docId, pageIdx = null) {
-    for (const p of panes) {
+    for (let pIdx = 0; pIdx < panes.length; pIdx++) {
+      const p = panes[pIdx];
       if (p.docId !== docId) continue;
-      for (const pv of p.pageViews) {
+      for (let i = 0; i < p.pageViews.length; i++) {
+        const pv = p.pageViews[i];
         if (pageIdx === null || pv.page.pageIndex === pageIdx) {
-          redrawInk(pv);
+          if (pv.inkCanvas.width > 0) redrawInk(pv);
           renderPageAnnots(pv);
         }
       }
@@ -2077,17 +2087,17 @@ startxref
     return Math.min(d, 180 - d);
   }
 
-  // Collect all existing snapped line segments & rectangle edges on the page as parallel references
   function getPageReferenceSegments(page) {
     const refs = [];
-    for (const s of page.strokes) {
+    for (let i = 0; i < page.strokes.length; i++) {
+      const s = page.strokes[i];
       if (s.shapeType === 'line' && s.points && s.points.length >= 2) {
         const a = s.points[0], b = s.points[s.points.length - 1];
         if (Math.hypot(b.x - a.x, b.y - a.y) >= 12) refs.push({ p1: a, p2: b });
       } else if (s.shapeType === 'rect' && s.shapeMeta && Array.isArray(s.shapeMeta.corners) && s.shapeMeta.corners.length === 4) {
         const c = s.shapeMeta.corners;
-        for (let i = 0; i < 4; i++) {
-          const p1 = c[i], p2 = c[(i + 1) % 4];
+        for (let k = 0; k < 4; k++) {
+          const p1 = c[k], p2 = c[(k + 1) % 4];
           if (Math.hypot(p2.x - p1.x, p2.y - p1.y) >= 12) refs.push({ p1, p2 });
         }
       }
@@ -2095,22 +2105,18 @@ startxref
     return refs;
   }
 
-  // Snap a line from pStart to rawEnd against existing page lines (±8.5°), H/V (±6°), or 45° (±4°)
   function snapLineEndpoint(pStart, rawEnd, refSegments) {
     const dx = rawEnd.x - pStart.x;
     const dy = rawEnd.y - pStart.y;
     const len = Math.hypot(dx, dy);
-    if (len < 6) {
-      return { end: { ...rawEnd }, label: '直線スナップ', parallelRef: null };
-    }
+    if (len < 6) return { end: { ...rawEnd }, label: '直線スナップ', parallelRef: null };
+
     const rawRad = Math.atan2(dy, dx);
     const rawDeg = (rawRad * 180) / Math.PI;
 
-    // 1. Check Parallel to existing lines / rectangle edges on the same page (±8.5°)
-    let bestRef = null;
-    let bestDiff = 8.5;
-    let bestRefRad = 0;
-    for (const seg of refSegments) {
+    let bestRef = null, bestDiff = 8.5, bestRefRad = 0;
+    for (let i = 0; i < refSegments.length; i++) {
+      const seg = refSegments[i];
       const rRad = Math.atan2(seg.p2.y - seg.p1.y, seg.p2.x - seg.p1.x);
       const rDeg = (rRad * 180) / Math.PI;
       const diff = angleDiff180(rawDeg, rDeg);
@@ -2122,8 +2128,7 @@ startxref
     }
 
     if (bestRef) {
-      const ux = Math.cos(bestRefRad);
-      const uy = Math.sin(bestRefRad);
+      const ux = Math.cos(bestRefRad), uy = Math.sin(bestRefRad);
       const proj = dx * ux + dy * uy;
       return {
         end: { x: pStart.x + ux * proj, y: pStart.y + uy * proj },
@@ -2132,48 +2137,42 @@ startxref
       };
     }
 
-    // 2. Check Horizontal / Vertical (±6°) & 45° Diagonals (±4°)
     const cardinals = [
       { deg: 0, tol: 6, lbl: '水平スナップ' },
       { deg: 90, tol: 6, lbl: '垂直スナップ' },
       { deg: 180, tol: 6, lbl: '水平スナップ' },
       { deg: -90, tol: 6, lbl: '垂直スナップ' },
-      { deg: 45, tol: 4, lbl: '45° スナップ' },
-      { deg: 135, tol: 4, lbl: '45° スナップ' },
-      { deg: -45, tol: 4, lbl: '45° スナップ' },
-      { deg: -135, tol: 4, lbl: '45° スナップ' },
+      { deg: 45, tol: 6, lbl: '45° スナップ' },
+      { deg: 135, tol: 6, lbl: '45° スナップ' },
+      { deg: -45, tol: 6, lbl: '45° スナップ' },
+      { deg: -135, tol: 6, lbl: '45° スナップ' },
     ];
-    for (const c of cardinals) {
+    for (let i = 0; i < cardinals.length; i++) {
+      const c = cardinals[i];
       let diff = Math.abs(rawDeg - c.deg);
       if (diff > 180) diff = 360 - diff;
       if (diff <= c.tol) {
         const rad = (c.deg * Math.PI) / 180;
-        const ux = Math.cos(rad);
-        const uy = Math.sin(rad);
+        const ux = Math.cos(rad), uy = Math.sin(rad);
         const proj = dx * ux + dy * uy;
-        return {
-          end: { x: pStart.x + ux * proj, y: pStart.y + uy * proj },
-          label: c.lbl,
-          parallelRef: null,
-        };
+        return { end: { x: pStart.x + ux * proj, y: pStart.y + uy * proj }, label: c.lbl, parallelRef: null };
       }
     }
 
     return { end: { ...rawEnd }, label: '直線スナップ', parallelRef: null };
   }
 
-  // Ramer-Douglas-Peucker simplification for closed polygon corner detection
-  function rdpSimplify(pts, eps) {
-    if (pts.length <= 2) return pts.slice();
+  function rdpSimplify(pts, eps, depth = 0) {
+    if (pts.length <= 2 || depth > 14) return [pts[0], pts[pts.length - 1]];
     let maxD = 0, idx = 0;
     const a = pts[0], b = pts[pts.length - 1];
     for (let i = 1; i < pts.length - 1; i++) {
       const d = Math.sqrt(distSegSq(pts[i].x, pts[i].y, a.x, a.y, b.x, b.y));
       if (d > maxD) { maxD = d; idx = i; }
     }
-    if (maxD > eps) {
-      const left = rdpSimplify(pts.slice(0, idx + 1), eps);
-      const right = rdpSimplify(pts.slice(idx), eps);
+    if (maxD > eps && idx > 0 && idx < pts.length - 1) {
+      const left = rdpSimplify(pts.slice(0, idx + 1), eps, depth + 1);
+      const right = rdpSimplify(pts.slice(idx), eps, depth + 1);
       return left.slice(0, -1).concat(right);
     }
     return [a, b];
@@ -2181,9 +2180,8 @@ startxref
 
   function samplePolygonPoints(corners, stepsPerEdge = 10) {
     const out = [];
-    const n = corners.length;
-    for (let i = 0; i < n; i++) {
-      const a = corners[i], b = corners[(i + 1) % n];
+    for (let i = 0; i < corners.length; i++) {
+      const a = corners[i], b = corners[(i + 1) % corners.length];
       for (let s = 0; s < stepsPerEdge; s++) {
         const t = s / stepsPerEdge;
         out.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
@@ -2198,24 +2196,16 @@ startxref
     const cosR = Math.cos(rot), sinR = Math.sin(rot);
     for (let i = 0; i <= steps; i++) {
       const th = (i / steps) * Math.PI * 2;
-      const lx = rx * Math.cos(th);
-      const ly = ry * Math.sin(th);
-      out.push({
-        x: cx + lx * cosR - ly * sinR,
-        y: cy + lx * sinR + ly * cosR,
-      });
+      const lx = rx * Math.cos(th), ly = ry * Math.sin(th);
+      out.push({ x: cx + lx * cosR - ly * sinR, y: cy + lx * sinR + ly * cosR });
     }
     return out;
   }
 
-  // Recognize stroke upon hold: Line, Circle/Ellipse, Rectangle/Square, or Triangle
   function recognizeHeldShape(pts, refSegments) {
     if (!pts || pts.length < 2) return null;
-    const start = pts[0];
-    const end = pts[pts.length - 1];
-
-    let totalLen = 0;
-    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    const start = pts[0], end = pts[pts.length - 1];
+    let totalLen = 0, minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (let i = 0; i < pts.length; i++) {
       const p = pts[i];
       if (p.x < minX) minX = p.x;
@@ -2230,12 +2220,11 @@ startxref
     const endDist = Math.hypot(end.x - start.x, end.y - start.y);
     const isClosed = endDist <= Math.max(22, diag * 0.28) && totalLen > diag * 1.45;
 
-    // A. Open stroke -> Check Straight Line
     if (!isClosed) {
       const straightRatio = endDist / Math.max(1, totalLen);
       let maxDev = 0;
-      for (const p of pts) {
-        const d = Math.sqrt(distSegSq(p.x, p.y, start.x, start.y, end.x, end.y));
+      for (let i = 0; i < pts.length; i++) {
+        const d = Math.sqrt(distSegSq(pts[i].x, pts[i].y, start.x, start.y, end.x, end.y));
         if (d > maxDev) maxDev = d;
       }
       if (straightRatio > 0.86 || maxDev < Math.max(8, endDist * 0.08)) {
@@ -2252,37 +2241,22 @@ startxref
       return null;
     }
 
-    // B. Closed Loop -> Analyze Circle/Ellipse vs Rectangle/Square vs Triangle
-    const cx = (minX + maxX) * 0.5;
-    const cy = (minY + maxY) * 0.5;
-    const rx = Math.max(6, (maxX - minX) * 0.5);
-    const ry = Math.max(6, (maxY - minY) * 0.5);
-
-    // Normalized radial error to distinguish smooth ellipse from sharp-cornered polygon
+    const cx = (minX + maxX) * 0.5, cy = (minY + maxY) * 0.5;
+    const rx = Math.max(6, (maxX - minX) * 0.5), ry = Math.max(6, (maxY - minY) * 0.5);
     let radErrSum = 0;
-    for (const p of pts) {
-      const nx = (p.x - cx) / rx;
-      const ny = (p.y - cy) / ry;
-      radErrSum += Math.abs(Math.hypot(nx, ny) - 1);
+    for (let i = 0; i < pts.length; i++) {
+      radErrSum += Math.abs(Math.hypot((pts[i].x - cx) / rx, (pts[i].y - cy) / ry) - 1);
     }
     const meanRadErr = radErrSum / pts.length;
 
-    // Simplify closed polygon via RDP
-    const closedPts = pts.concat([{ ...start }]);
-    const simp = rdpSimplify(closedPts, Math.max(6, diag * 0.065));
-    // Merge start/end vertex if very close
+    const simp = rdpSimplify(pts.concat([{ ...start }]), Math.max(6, diag * 0.065));
     const verts = simp.slice(0, -1);
     if (verts.length > 3 && Math.hypot(verts[0].x - verts[verts.length - 1].x, verts[0].y - verts[verts.length - 1].y) < diag * 0.12) {
       verts.pop();
     }
 
-    // 1. Triangle (3 dominant corners)
     if (verts.length === 3 && meanRadErr > 0.09) {
-      const area = Math.abs(
-        (verts[0].x * (verts[1].y - verts[2].y) +
-         verts[1].x * (verts[2].y - verts[0].y) +
-         verts[2].x * (verts[0].y - verts[1].y)) * 0.5
-      );
+      const area = Math.abs((verts[0].x * (verts[1].y - verts[2].y) + verts[1].x * (verts[2].y - verts[0].y) + verts[2].x * (verts[0].y - verts[1].y)) * 0.5);
       if (area > 80) {
         return {
           shapeType: 'triangle',
@@ -2296,13 +2270,10 @@ startxref
       }
     }
 
-    // 2. Circle / Ellipse (low normalized radial deviation)
     if (meanRadErr <= 0.135) {
-      const aspect = Math.min(rx, ry) / Math.max(rx, ry);
-      const isCircle = aspect > 0.84;
+      const isCircle = Math.min(rx, ry) / Math.max(rx, ry) > 0.84;
       const rAvg = (rx + ry) * 0.5;
-      const frx = isCircle ? rAvg : rx;
-      const fry = isCircle ? rAvg : ry;
+      const frx = isCircle ? rAvg : rx, fry = isCircle ? rAvg : ry;
       return {
         shapeType: 'ellipse',
         label: isCircle ? '円スナップ' : '楕円スナップ',
@@ -2313,7 +2284,6 @@ startxref
       };
     }
 
-    // 3. Rectangle / Square (4 corners or high rectangular box-fill ratio)
     const boxArea = (rx * 2) * (ry * 2);
     let polyArea = 0;
     for (let i = 0; i < verts.length; i++) {
@@ -2323,12 +2293,11 @@ startxref
     polyArea = Math.abs(polyArea) * 0.5;
 
     if (verts.length === 4 || verts.length === 5 || polyArea / Math.max(1, boxArea) > 0.62) {
-      // Check if dominant edge is parallel to an existing reference line (±8°)
-      let bestRef = null, bestDiff = 8.0, bestRot = 0;
+      let bestRef = null, bestDiff = 8.5, bestRot = 0;
       if (verts.length >= 2) {
-        const edgeRad = Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x);
-        const edgeDeg = (edgeRad * 180) / Math.PI;
-        for (const seg of refSegments) {
+        const edgeDeg = (Math.atan2(verts[1].y - verts[0].y, verts[1].x - verts[0].x) * 180) / Math.PI;
+        for (let i = 0; i < refSegments.length; i++) {
+          const seg = refSegments[i];
           const rRad = Math.atan2(seg.p2.y - seg.p1.y, seg.p2.x - seg.p1.x);
           const rDeg = (rRad * 180) / Math.PI;
           const diff = angleDiff180(edgeDeg, rDeg);
@@ -2339,23 +2308,13 @@ startxref
           }
         }
       }
-
-      const aspect = Math.min(rx, ry) / Math.max(rx, ry);
-      const isSquare = aspect > 0.86;
+      const isSquare = Math.min(rx, ry) / Math.max(rx, ry) > 0.86;
       const side = (rx + ry) * 0.5;
-      const hw = isSquare ? side : rx;
-      const hh = isSquare ? side : ry;
+      const hw = isSquare ? side : rx, hh = isSquare ? side : ry;
       const cosR = Math.cos(bestRot), sinR = Math.sin(bestRot);
-      const local = [
-        { x: -hw, y: -hh },
-        { x: hw, y: -hh },
-        { x: hw, y: hh },
-        { x: -hw, y: hh },
-      ];
-      const corners = local.map((p) => ({
-        x: cx + p.x * cosR - p.y * sinR,
-        y: cy + p.x * sinR + p.y * cosR,
-      }));
+      const corners = [
+        { x: -hw, y: -hh }, { x: hw, y: -hh }, { x: hw, y: hh }, { x: -hw, y: hh },
+      ].map((p) => ({ x: cx + p.x * cosR - p.y * sinR, y: cy + p.x * sinR + p.y * cosR }));
 
       return {
         shapeType: 'rect',
@@ -2372,7 +2331,6 @@ startxref
     return null;
   }
 
-  // Live adjustment while stylus remains held down after snapping
   function updateSnappedShapeLive(snap, curPt, refSegments) {
     if (snap.shapeType === 'line') {
       const res = snapLineEndpoint(snap.anchor, curPt, refSegments);
@@ -2382,13 +2340,11 @@ startxref
       return;
     }
     const { x: cx, y: cy } = snap.anchor;
-    const dx = Math.abs(curPt.x - cx);
-    const dy = Math.abs(curPt.y - cy);
     if (snap.shapeType === 'ellipse') {
       const isCircle = snap.shapeMeta.isCircle;
       const r = Math.max(6, Math.hypot(curPt.x - cx, curPt.y - cy));
-      const rx = isCircle ? r : Math.max(6, dx);
-      const ry = isCircle ? r : Math.max(6, dy);
+      const rx = isCircle ? r : Math.max(6, Math.abs(curPt.x - cx));
+      const ry = isCircle ? r : Math.max(6, Math.abs(curPt.y - cy));
       snap.shapeMeta = { cx, cy, rx, ry, rot: 0, isCircle };
       snap.points = sampleEllipsePoints(cx, cy, rx, ry, 0);
     } else if (snap.shapeType === 'rect') {
@@ -2398,37 +2354,28 @@ startxref
       const lx = Math.max(6, Math.abs(vx * cosR - vy * sinR));
       const ly = Math.max(6, Math.abs(vx * sinR + vy * cosR));
       const side = Math.max(lx, ly);
-      const hw = snap.isSquare ? side : lx;
-      const hh = snap.isSquare ? side : ly;
+      const hw = snap.isSquare ? side : lx, hh = snap.isSquare ? side : ly;
       const fCos = Math.cos(rot), fSin = Math.sin(rot);
       const corners = [
-        { x: -hw, y: -hh },
-        { x: hw, y: -hh },
-        { x: hw, y: hh },
-        { x: -hw, y: hh },
-      ].map((p) => ({
-        x: cx + p.x * fCos - p.y * fSin,
-        y: cy + p.x * fSin + p.y * fCos,
-      }));
+        { x: -hw, y: -hh }, { x: hw, y: -hh }, { x: hw, y: hh }, { x: -hw, y: hh },
+      ].map((p) => ({ x: cx + p.x * fCos - p.y * fSin, y: cy + p.x * fSin + p.y * fCos }));
       snap.shapeMeta = { corners };
       snap.points = samplePolygonPoints(corners);
     } else if (snap.shapeType === 'triangle' && snap.baseCorners) {
       const baseR = Math.max(10, Math.hypot(snap.baseCorners[0].x - cx, snap.baseCorners[0].y - cy));
       const curR = Math.max(8, Math.hypot(curPt.x - cx, curPt.y - cy));
       const sc = clamp(curR / baseR, 0.25, 4.0);
-      const corners = snap.baseCorners.map((v) => ({
-        x: cx + (v.x - cx) * sc,
-        y: cy + (v.y - cy) * sc,
-      }));
+      const corners = snap.baseCorners.map((v) => ({ x: cx + (v.x - cx) * sc, y: cy + (v.y - cy) * sc }));
       snap.shapeMeta = { corners };
       snap.points = samplePolygonPoints(corners);
     }
   }
 
-  // ===== Double-Buffered PDF & HD Zoom Overlay =====
+  // ===== 3. Non-Blocking Serialized PDF Render Queue & Memory Recycling =====
   function assignDocToPane(pane, docId) {
     clearLasso();
     hideTextBar();
+    pane.renderGen++;
     pane.docId = docId;
     pane.zoom = 1.0;
     pane.stageEl.innerHTML = '';
@@ -2443,9 +2390,9 @@ startxref
       }
       pane.stageEl.innerHTML = `
         <div class="empty-state">
-          <div style="font-size:16px;font-weight:800;margin-bottom:8px;">PDF Studio Pro Web</div>
+          <div style="font-size:16px;font-weight:800;margin-bottom:8px;">PDFを開いて作業を開始</div>
           <div style="font-size:12.5px;color:var(--sub);margin-bottom:16px;line-height:1.55;">
-            PDFファイルを開くか、サンプルPDFでGoodNotes風の極細ペン描画・平行スナップ・図形認識をお試しください。
+            PDFファイルを選択するか、サンプルPDFで極細ペン・平行スナップ・蛍光ペン・注釈スレッドをお試しください。
           </div>
           <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
             <button class="pill-btn primary" id="empty-sample-btn">サンプルPDFを開く</button>
@@ -2460,7 +2407,8 @@ startxref
     }
 
     pane.fitWidth = Math.min(840, Math.max(260, pane.vpEl.clientWidth - 40));
-    doc.pages.forEach((page) => {
+    for (let i = 0; i < doc.pages.length; i++) {
+      const page = doc.pages[i];
       const cssW = Math.round(pane.fitWidth * pane.zoom);
       const cssH = Math.round(cssW * (page.baseHeight / page.baseWidth));
       const wrap = document.createElement('div');
@@ -2472,6 +2420,8 @@ startxref
       pdfCanvas.className = 'pdf-canvas';
       const hdCanvas = document.createElement('canvas');
       hdCanvas.className = 'pdf-hd-canvas';
+      const jpOverlay = document.createElement('div');
+      jpOverlay.className = `jp-overlay${prefs.jpRecover ? ' active' : ''}`;
       const textLayer = document.createElement('div');
       textLayer.className = 'text-layer';
       const inkCanvas = document.createElement('canvas');
@@ -2481,29 +2431,23 @@ startxref
       const annotLayer = document.createElement('div');
       annotLayer.className = 'annot-layer';
 
-      wrap.append(pdfCanvas, hdCanvas, textLayer, inkCanvas, liveCanvas, annotLayer);
+      wrap.append(pdfCanvas, hdCanvas, jpOverlay, textLayer, inkCanvas, liveCanvas, annotLayer);
       pane.stageEl.appendChild(wrap);
 
       const pv = {
-        pane, doc, page, wrap, pdfCanvas, hdCanvas, textLayer, inkCanvas, liveCanvas, annotLayer,
+        pane, doc, page, wrap, pdfCanvas, hdCanvas, jpOverlay, textLayer, inkCanvas, liveCanvas, annotLayer,
         cssW, cssH, renderedKey: '', textKey: '', hdKey: '', renderTask: null, hdTask: null,
       };
       pane.pageViews.push(pv);
       renderPageAnnots(pv);
       bindPageInteraction(pv);
-    });
+    }
 
     if (pane.index === state.activePane) {
       updateUndoUI();
       renderSidebar();
     }
     scheduleRender(pane, true);
-  }
-
-  function scheduleRender(pane, now = false) {
-    clearTimeout(pane.renderTimer);
-    if (now) renderVisiblePages(pane);
-    else pane.renderTimer = setTimeout(() => renderVisiblePages(pane), 100);
   }
 
   function clearHd(pv) {
@@ -2514,33 +2458,36 @@ startxref
     pv.hdKey = '';
   }
 
-  async function renderVisiblePages(pane) {
-    if (!pane.docId) return;
+  function scheduleRender(pane, now = false) {
+    clearTimeout(pane.renderTimer);
+    clearTimeout(pane.hdTimer);
+    const run = () => {
+      pane.renderGen++;
+      runSerializedRenderQueue(pane, pane.renderGen);
+    };
+    if (now) run();
+    else pane.renderTimer = setTimeout(run, 80);
+  }
+
+  async function runSerializedRenderQueue(pane, gen) {
+    if (!pane.docId || gen !== pane.renderGen) return;
     const vp = pane.vpEl;
     const topY = vp.scrollTop;
     const vpH = vp.clientHeight || window.innerHeight;
     const midY = topY + vpH * 0.45;
-    let curPage = 1;
 
-    for (const pv of pane.pageViews) {
+    let firstVis = -1, lastVis = -1, curPage = 1;
+    for (let i = 0; i < pane.pageViews.length; i++) {
+      const pv = pane.pageViews[i];
       const t = pv.wrap.offsetTop;
       const b = t + pv.wrap.offsetHeight;
       if (t <= midY && b >= midY) curPage = pv.page.pageNumber;
-      const dist = Math.max(0, t - (topY + vpH), topY - b);
-
-      if (dist > vpH * 2.2 && pv.renderedKey) {
-        if (pv.renderTask) { try { pv.renderTask.cancel(); } catch (_) {} pv.renderTask = null; }
-        pv.pdfCanvas.width = 0;
-        pv.pdfCanvas.height = 0;
-        pv.textLayer.innerHTML = '';
-        pv.renderedKey = '';
-        pv.textKey = '';
-        clearHd(pv);
-      } else if (dist < vpH * 1.4) {
-        ensureInkSized(pv);
-        renderBasePdf(pv).then(() => renderHdOverlay(pv));
+      if (b >= topY && t <= topY + vpH) {
+        if (firstVis === -1) firstVis = i;
+        lastVis = i;
       }
     }
+    if (firstVis === -1) { firstVis = 0; lastVis = 0; }
 
     const total = pane.pageViews.length;
     pane.pgEl.textContent = `${curPage}/${total}`;
@@ -2550,10 +2497,56 @@ startxref
         el.classList.toggle('active', Number(el.dataset.idx) === curPage - 1);
       });
     }
+
+    // Recycle pages > 3 pages away from visible range
+    for (let i = 0; i < pane.pageViews.length; i++) {
+      const pv = pane.pageViews[i];
+      if (i < firstVis - 3 || i > lastVis + 3) {
+        if (pv.renderedKey) {
+          if (pv.renderTask) { try { pv.renderTask.cancel(); } catch (_) {} pv.renderTask = null; }
+          pv.pdfCanvas.width = 0;
+          pv.pdfCanvas.height = 0;
+          pv.inkCanvas.width = 0;
+          pv.inkCanvas.height = 0;
+          pv.liveCanvas.width = 0;
+          pv.liveCanvas.height = 0;
+          pv.textLayer.innerHTML = '';
+          pv.jpOverlay.innerHTML = '';
+          pv.renderedKey = '';
+          pv.textKey = '';
+          clearHd(pv);
+        }
+      }
+    }
+
+    // Render visible pages + 1 buffer page above & below sequentially
+    const startIdx = Math.max(0, firstVis - 1);
+    const endIdx = Math.min(pane.pageViews.length - 1, lastVis + 1);
+    for (let i = startIdx; i <= endIdx; i++) {
+      if (gen !== pane.renderGen) return;
+      const pv = pane.pageViews[i];
+      ensureInkSized(pv);
+      await renderBasePdf(pv, gen);
+      if (gen !== pane.renderGen) return;
+      await yieldMain(12);
+    }
+
+    // Debounced HD Zoom Overlay (140ms after scroll/pinch settles)
+    if (pane.zoom > 1.15 && gen === pane.renderGen) {
+      clearTimeout(pane.hdTimer);
+      pane.hdTimer = setTimeout(async () => {
+        if (gen !== pane.renderGen) return;
+        for (let i = firstVis; i <= lastVis; i++) {
+          if (gen !== pane.renderGen) return;
+          await renderHdOverlay(pane.pageViews[i], gen);
+          await yieldMain(12);
+        }
+      }, 140);
+    }
   }
 
-  async function renderBasePdf(pv) {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+  async function renderBasePdf(pv, gen) {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     let w = Math.max(1, Math.floor(pv.cssW * dpr));
     let h = Math.max(1, Math.floor(pv.cssH * dpr));
     if (w > MAX_BASE_DIM || h > MAX_BASE_DIM) {
@@ -2561,15 +2554,16 @@ startxref
       w = Math.floor(w * r);
       h = Math.floor(h * r);
     }
-    const key = `${w}x${h}_${prefs.jpMode}`;
+    const key = `${w}x${h}`;
     if (pv.renderedKey === key) {
-      if (pv.textKey !== `${pv.cssW}x${pv.cssH}`) renderTextLayer(pv);
+      if (pv.textKey !== `${pv.cssW}x${pv.cssH}`) await renderTextLayer(pv);
       return;
     }
     if (pv.renderTask) { try { pv.renderTask.cancel(); } catch (_) {} pv.renderTask = null; }
 
     try {
       const pg = await pv.doc.proxy.getPage(pv.page.pageNumber);
+      if (gen !== pv.pane.renderGen) return;
       const rVp = pg.getViewport({ scale: w / pv.page.baseWidth });
       const off = document.createElement('canvas');
       off.width = w;
@@ -2582,21 +2576,23 @@ startxref
       pv.renderTask = task;
       await task.promise;
       pv.renderTask = null;
+      if (gen !== pv.pane.renderGen) return;
 
+      // Double-buffered swap (zero white flash)
       pv.pdfCanvas.width = w;
       pv.pdfCanvas.height = h;
       pv.pdfCanvas.getContext('2d').drawImage(off, 0, 0);
       pv.renderedKey = key;
 
-      renderTextLayer(pv, pg);
+      await renderTextLayer(pv, pg);
     } catch (_) { pv.renderTask = null; }
   }
 
-  async function renderHdOverlay(pv) {
-    if (pv.pane.zoom <= 1.15) { clearHd(pv); return; }
+  async function renderHdOverlay(pv, gen) {
+    if (!pv || pv.pane.zoom <= 1.15) { if (pv) clearHd(pv); return; }
     const vpR = pv.pane.vpEl.getBoundingClientRect();
     const pgR = pv.wrap.getBoundingClientRect();
-    const pad = 100;
+    const pad = 80;
     const l = Math.max(pgR.left, vpR.left - pad);
     const t = Math.max(pgR.top, vpR.top - pad);
     const r = Math.min(pgR.right, vpR.right + pad);
@@ -2610,8 +2606,7 @@ startxref
     if (cw < 6 || ch < 6) { clearHd(pv); return; }
 
     let dpr = Math.min(window.devicePixelRatio || 1, 2.0);
-    let tw = Math.floor(cw * dpr);
-    let th = Math.floor(ch * dpr);
+    let tw = Math.floor(cw * dpr), th = Math.floor(ch * dpr);
     if (tw > MAX_HD_DIM || th > MAX_HD_DIM) {
       const ratio = MAX_HD_DIM / Math.max(tw, th);
       dpr *= ratio;
@@ -2625,6 +2620,7 @@ startxref
 
     try {
       const pg = await pv.doc.proxy.getPage(pv.page.pageNumber);
+      if (gen !== pv.pane.renderGen) return;
       const fullVp = pg.getViewport({ scale: (pv.cssW * dpr) / pv.page.baseWidth });
       const off = document.createElement('canvas');
       off.width = tw;
@@ -2641,6 +2637,7 @@ startxref
       pv.hdTask = task;
       await task.promise;
       pv.hdTask = null;
+      if (gen !== pv.pane.renderGen) return;
 
       pv.hdCanvas.width = tw;
       pv.hdCanvas.height = th;
@@ -2665,6 +2662,25 @@ startxref
       if (window.pdfjsLib && typeof window.pdfjsLib.renderTextLayer === 'function') {
         await window.pdfjsLib.renderTextLayer({ textContentSource: tc, container: pv.textLayer, viewport: vp, textDivs: [] }).promise;
       }
+      // Build Japanese recovery overlay if enabled
+      pv.jpOverlay.innerHTML = '';
+      if (prefs.jpRecover && tc && Array.isArray(tc.items)) {
+        const frag = document.createDocumentFragment();
+        const scale = pv.cssW / pv.page.baseWidth;
+        for (let i = 0; i < tc.items.length; i++) {
+          const it = tc.items[i];
+          if (!it.str || !/[\u3000-\u9fff\uff00-\uffef]/.test(it.str)) continue;
+          const tx = it.transform;
+          const sp = document.createElement('span');
+          sp.textContent = it.str;
+          const fs = Math.max(8, Math.hypot(tx[2], tx[3]) * scale);
+          sp.style.fontSize = `${fs}px`;
+          sp.style.left = `${tx[4] * scale}px`;
+          sp.style.top = `${(pv.page.baseHeight - tx[5]) * scale - fs * 0.85}px`;
+          frag.appendChild(sp);
+        }
+        pv.jpOverlay.appendChild(frag);
+      }
       pv.textKey = k;
     } catch (_) {}
   }
@@ -2682,7 +2698,8 @@ startxref
 
   // ===== Zoom Engine =====
   function findAnchor(pane, cx, cy) {
-    for (const pv of pane.pageViews) {
+    for (let i = 0; i < pane.pageViews.length; i++) {
+      const pv = pane.pageViews[i];
       const r = pv.wrap.getBoundingClientRect();
       if (cy >= r.top && cy <= r.bottom) {
         return { pv, rx: (cx - r.left) / Math.max(1, r.width), ry: (cy - r.top) / Math.max(1, r.height) };
@@ -2704,14 +2721,15 @@ startxref
     }
     pane.zoom = Number(clamp(newZoom, MIN_ZOOM, MAX_ZOOM).toFixed(4));
 
-    for (const pv of pane.pageViews) {
+    for (let i = 0; i < pane.pageViews.length; i++) {
+      const pv = pane.pageViews[i];
       pv.cssW = Math.round(pane.fitWidth * pane.zoom);
       pv.cssH = Math.round(pv.cssW * (pv.page.baseHeight / pv.page.baseWidth));
       pv.wrap.style.width = `${pv.cssW}px`;
       pv.wrap.style.height = `${pv.cssH}px`;
       pv.textKey = '';
       clearHd(pv);
-      if (pv.inkCanvas.width) ensureInkSized(pv);
+      if (pv.inkCanvas.width > 0) ensureInkSized(pv);
     }
 
     if (anchor && screenPt) {
@@ -2723,7 +2741,7 @@ startxref
     scheduleRender(pane, false);
   }
 
-  // ===== Ultra-Lightweight Eraser Cursor & Hit-Test =====
+  // ===== Fast Eraser Cursor & Hit-Test =====
   const eraserEl = document.getElementById('eraser-cursor');
   let erRaf = null, erVis = false, erX = 0, erY = 0, erD = 24, erCooldown = 0;
 
@@ -2743,7 +2761,7 @@ startxref
   }
   function hideEraserCursor(cooldown = true) {
     erVis = false;
-    if (cooldown) erCooldown = performance.now() + 140;
+    if (cooldown) erCooldown = performance.now() + 150;
     if (erRaf) { cancelAnimationFrame(erRaf); erRaf = null; }
     eraserEl.style.display = 'none';
   }
@@ -2757,7 +2775,7 @@ startxref
     return (px - cx) * (px - cx) + (py - cy) * (py - cy);
   }
 
-  // ===== Page Drawing (GoodNotes Thin Ink + Hold-to-Snap), Eraser & Lasso =====
+  // ===== Page Drawing, Hold-to-Snap, Eraser & Lasso Interaction =====
   function bindPageInteraction(pv) {
     const live = pv.liveCanvas;
     const lctx = live.getContext('2d');
@@ -2773,8 +2791,8 @@ startxref
     const toPage = (cx, cy) => {
       const r = rectCache || live.getBoundingClientRect();
       return {
-        x: ((cx - r.left) / Math.max(1, r.width)) * pv.page.baseWidth,
-        y: ((cy - r.top) / Math.max(1, r.height)) * pv.page.baseHeight,
+        x: clamp(((cx - r.left) / Math.max(1, r.width)) * pv.page.baseWidth, -50, pv.page.baseWidth + 50),
+        y: clamp(((cy - r.top) / Math.max(1, r.height)) * pv.page.baseHeight, -50, pv.page.baseHeight + 50),
       };
     };
 
@@ -2786,6 +2804,7 @@ startxref
     };
 
     const restoreTouch = () => {
+      document.body.classList.remove('is-drawing');
       pv.pane.vpEl.style.touchAction = 'pan-x pan-y';
       live.style.touchAction = prefs.tool === 'lasso' ? 'none' : 'pan-x pan-y';
     };
@@ -2803,7 +2822,7 @@ startxref
       if (state.cancelStylusFn === cancelActive) state.cancelStylusFn = null;
     };
 
-    // Prevent Safari scroll hijacking during Apple Pencil strokes
+    // Strictly prevent default ONLY for stylus or single-finger lasso inside page
     live.addEventListener('touchstart', (e) => {
       if (prefs.tool === 'text') return;
       const hasStylus = Array.from(e.touches).some((t) => t.touchType === 'stylus');
@@ -2832,17 +2851,13 @@ startxref
       ctx.setLineDash([6, 4]);
       ctx.shadowColor = 'rgba(0, 199, 190, 0.7)';
       ctx.shadowBlur = 8;
-
-      // Extend reference line slightly for clear visual alignment
-      const dx = refSeg.p2.x - refSeg.p1.x;
-      const dy = refSeg.p2.y - refSeg.p1.y;
+      const dx = refSeg.p2.x - refSeg.p1.x, dy = refSeg.p2.y - refSeg.p1.y;
       const len = Math.max(1, Math.hypot(dx, dy));
       const ux = dx / len, uy = dy / len;
       ctx.beginPath();
       ctx.moveTo(refSeg.p1.x - ux * 18, refSeg.p1.y - uy * 18);
       ctx.lineTo(refSeg.p2.x + ux * 18, refSeg.p2.y + uy * 18);
       ctx.stroke();
-
       if (activeSeg) {
         ctx.beginPath();
         ctx.moveTo(activeSeg.p1.x - ux * 18, activeSeg.p1.y - uy * 18);
@@ -2861,7 +2876,6 @@ startxref
         const scale = live.width / pv.page.baseWidth;
         const isHl = curStroke.tool === 'highlighter';
         if (isHl) {
-          // Composite live highlighter cleanly via CSS opacity + multiply so internal stroke is 100% opaque & hole-free
           live.style.opacity = '0.36';
           live.style.mixBlendMode = 'multiply';
         }
@@ -2869,14 +2883,12 @@ startxref
         setupInkCtx(lctx);
 
         if (snappedShape) {
-          // Draw glowing parallel reference guide if parallel-snapped
           if (snappedShape.parallelRef) {
             const activeSeg = snappedShape.shapeType === 'line'
               ? { p1: snappedShape.points[0], p2: snappedShape.points[snappedShape.points.length - 1] }
               : null;
             drawParallelGuide(lctx, snappedShape.parallelRef, activeSeg);
           }
-
           const previewStroke = {
             tool: curStroke.tool,
             color: curStroke.color,
@@ -2894,12 +2906,9 @@ startxref
             lctx.lineWidth = previewStroke.width;
             lctx.stroke(p2d);
           }
-
-          // Draw subtle anchor/endpoint handles while holding
           lctx.globalAlpha = 1.0;
           lctx.fillStyle = '#007aff';
-          const p0 = snappedShape.points[0];
-          const pEnd = snappedShape.points[snappedShape.points.length - 1];
+          const p0 = snappedShape.points[0], pEnd = snappedShape.points[snappedShape.points.length - 1];
           lctx.beginPath();
           lctx.arc(p0.x, p0.y, Math.max(2.5, 3.5 / pv.pane.zoom), 0, Math.PI * 2);
           if (snappedShape.shapeType === 'line') {
@@ -2942,7 +2951,9 @@ startxref
       const r = getCurrentWidth();
       const rSq = r * r;
       let hit = false;
-      for (const s of pv.page.strokes) {
+      const strokes = pv.page.strokes;
+      for (let i = 0; i < strokes.length; i++) {
+        const s = strokes[i];
         if (erasedIds.has(s.id)) continue;
         const bb = getStrokeBBox(s);
         if (pt.x < bb.minX - r || pt.x > bb.maxX + r || pt.y < bb.minY - r || pt.y > bb.maxY + r) continue;
@@ -2951,8 +2962,8 @@ startxref
           const dx = pts[0].x - pt.x, dy = pts[0].y - pt.y;
           if (dx * dx + dy * dy <= rSq) { erasedIds.add(s.id); hit = true; }
         } else {
-          for (let i = 1; i < pts.length; i++) {
-            if (distSegSq(pt.x, pt.y, pts[i - 1].x, pts[i - 1].y, pts[i].x, pts[i].y) <= rSq) {
+          for (let j = 1; j < pts.length; j++) {
+            if (distSegSq(pt.x, pt.y, pts[j - 1].x, pts[j - 1].y, pts[j].x, pts[j].y) <= rSq) {
               erasedIds.add(s.id); hit = true; break;
             }
           }
@@ -2979,6 +2990,7 @@ startxref
       closeCommentPopover();
 
       e.preventDefault();
+      document.body.classList.add('is-drawing');
       if (e.pointerType === 'pen') {
         pv.pane.vpEl.style.touchAction = 'none';
         live.style.touchAction = 'none';
@@ -3006,7 +3018,6 @@ startxref
       }
 
       const w = getCurrentWidth();
-      // Stronger tremor damping for thin pens (<= 2.5px) for silky GoodNotes feel
       const isThin = w <= 2.5;
       euroFilter = new OneEuro2D(isThin ? 1.35 : 2.1, isThin ? 0.032 : 0.048, 1.0);
       const fp = euroFilter.filter(pt.x, pt.y, e.timeStamp || performance.now());
@@ -3063,7 +3074,6 @@ startxref
 
       if (!curStroke) return;
 
-      // If already snapped via hold, dynamically adjust endpoint/size until pointerup
       if (snappedShape) {
         const pt = toPage(e.clientX, e.clientY);
         updateSnappedShapeLive(snappedShape, pt, pageRefSegments);
@@ -3072,7 +3082,6 @@ startxref
         return;
       }
 
-      // Reset hold timer if stylus moved more than HOLD_STILL_PX
       if (holdOriginClient && Math.hypot(e.clientX - holdOriginClient.x, e.clientY - holdOriginClient.y) > HOLD_STILL_PX) {
         armHoldSnap(e.clientX, e.clientY);
       }
@@ -3124,7 +3133,7 @@ startxref
           curStroke.shapeMeta = snappedShape.shapeMeta;
           curStroke.points = snappedShape.points.map((p) => ({ x: p.x, y: p.y }));
         }
-        curStroke._path = null;
+        curStroke._path2d = null;
         curStroke._bbox = null;
         pv.page.strokes.push(curStroke);
         pushHistory(pv.doc);
@@ -3160,14 +3169,18 @@ startxref
   }
 
   function translateStroke(s, dx, dy) {
-    for (const p of (s.points || [])) { p.x += dx; p.y += dy; }
+    const pts = s.points || [];
+    for (let i = 0; i < pts.length; i++) { pts[i].x += dx; pts[i].y += dy; }
     if (s.shapeMeta) {
       if (typeof s.shapeMeta.cx === 'number') { s.shapeMeta.cx += dx; s.shapeMeta.cy += dy; }
       if (Array.isArray(s.shapeMeta.corners)) {
-        for (const c of s.shapeMeta.corners) { c.x += dx; c.y += dy; }
+        for (let i = 0; i < s.shapeMeta.corners.length; i++) {
+          s.shapeMeta.corners[i].x += dx;
+          s.shapeMeta.corners[i].y += dy;
+        }
       }
     }
-    s._path = null;
+    s._path2d = null;
     s._bbox = null;
   }
 
@@ -3191,7 +3204,7 @@ startxref
         }));
       }
     }
-    s._path = null;
+    s._path2d = null;
     s._bbox = null;
   }
 
@@ -3201,8 +3214,8 @@ startxref
     if (!selected.length) return;
 
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-    for (const s of selected) {
-      const bb = getStrokeBBox(s);
+    for (let i = 0; i < selected.length; i++) {
+      const bb = getStrokeBBox(selected[i]);
       if (bb.minX < minX) minX = bb.minX;
       if (bb.maxX > maxX) maxX = bb.maxX;
       if (bb.minY < minY) minY = bb.minY;
@@ -3238,8 +3251,8 @@ startxref
     bar.className = 'lasso-bar';
     bar.style.top = (by / bhPage) > 0.12 ? '-46px' : 'calc(100% + 12px)';
     bar.innerHTML = `
-      <button class="lasso-btn" data-act="color">🎨 色</button>
-      <button class="lasso-btn" data-act="dup">❐ 複製</button>
+      <button class="lasso-btn" data-act="color">🎨 色変更</button>
+      <button class="lasso-btn" data-act="dup">❐ コピー</button>
       <button class="lasso-btn danger" data-act="del">🗑 削除</button>
       <button class="lasso-btn done" data-act="done">✓ 完了</button>
     `;
@@ -3273,20 +3286,10 @@ startxref
       dragCanvas.height = ch;
       const ctx = dragCanvas.getContext('2d');
       const sx = cw / bw, sy = ch / bh;
-      for (const s of selected) {
+      for (let i = 0; i < selected.length; i++) {
+        const s = selected[i];
         if (s.tool === 'highlighter') {
-          const sc = getHlScratch(cw, ch);
-          const sctx = sc.getContext('2d');
-          sctx.setTransform(1, 0, 0, 1, 0, 0);
-          sctx.clearRect(0, 0, cw, ch);
-          sctx.setTransform(sx, 0, 0, sy, -bx * sx, -by * sy);
-          drawOpaqueHighlighter(sctx, s, false);
-          sctx.setTransform(1, 0, 0, 1, 0, 0);
-
-          ctx.setTransform(1, 0, 0, 1, 0, 0);
-          ctx.globalAlpha = 0.36;
-          ctx.globalCompositeOperation = 'multiply';
-          ctx.drawImage(sc, 0, 0);
+          compositeHighlighterBBox(ctx, s, sx, -bx * sx, -by * sy, cw, ch);
         } else {
           const p2d = getStrokePath(s);
           ctx.setTransform(sx, 0, 0, sy, -bx * sx, -by * sy);
@@ -3313,7 +3316,6 @@ startxref
       overlay.style.transformOrigin = '0 0';
     }
 
-    // 1. Move
     let moving = false, startPt = null, delta = { x: 0, y: 0 };
     pathEl.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); e.preventDefault();
@@ -3343,7 +3345,7 @@ startxref
       const dy = (delta.y / Math.max(1, r.height)) * bhPage;
       unmountPreview();
       if (Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2) {
-        for (const s of selected) translateStroke(s, dx, dy);
+        for (let i = 0; i < selected.length; i++) translateStroke(selected[i], dx, dy);
         syncDocPanes(pv.doc.id, pv.page.pageIndex);
         pushHistory(pv.doc);
         activateLasso(pv, poly.map((p) => ({ x: p.x + dx, y: p.y + dy })), selected);
@@ -3355,7 +3357,6 @@ startxref
     pathEl.addEventListener('pointerup', endMove);
     pathEl.addEventListener('pointercancel', endMove);
 
-    // 2. Proportional 4-Corner Resize
     ['nw', 'ne', 'se', 'sw'].forEach((corner) => {
       const h = handles[corner];
       let resizing = false, scale = 1, anchor = { x: bx, y: by };
@@ -3391,7 +3392,7 @@ startxref
         const sc = scale;
         unmountPreview();
         if (Math.abs(sc - 1) > 0.01) {
-          for (const s of selected) scaleStrokeFromAnchor(s, anchor, sc);
+          for (let i = 0; i < selected.length; i++) scaleStrokeFromAnchor(selected[i], anchor, sc);
           syncDocPanes(pv.doc.id, pv.page.pageIndex);
           pushHistory(pv.doc);
           activateLasso(pv, poly.map((p) => ({
@@ -3407,12 +3408,11 @@ startxref
       h.addEventListener('pointercancel', endResize);
     });
 
-    // 3. Action Bar
     bar.querySelector('[data-act="color"]').addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = COLORS.indexOf(selected[0].color);
       const next = COLORS[(idx + 1) % COLORS.length];
-      selected.forEach((s) => { s.color = next; });
+      for (let i = 0; i < selected.length; i++) selected[i].color = next;
       pushHistory(pv.doc);
       syncDocPanes(pv.doc.id, pv.page.pageIndex);
     });
@@ -3428,7 +3428,7 @@ startxref
       pushHistory(pv.doc);
       syncDocPanes(pv.doc.id, pv.page.pageIndex);
       activateLasso(pv, poly.map((p) => ({ x: p.x + 14, y: p.y + 14 })), copies);
-      showToast('選択項目を複製しました');
+      showToast('選択項目をコピーしました');
     });
     bar.querySelector('[data-act="del"]').addEventListener('click', (e) => {
       e.stopPropagation();
@@ -3463,8 +3463,8 @@ startxref
     if (!wrap) return hideTextBar();
 
     let pv = null;
-    for (const p of panes) {
-      const f = p.pageViews.find((x) => x.wrap === wrap);
+    for (let i = 0; i < panes.length; i++) {
+      const f = panes[i].pageViews.find((x) => x.wrap === wrap);
       if (f) { pv = f; break; }
     }
     if (!pv) return hideTextBar();
@@ -3494,17 +3494,17 @@ startxref
 
   function renderPageAnnots(pv) {
     pv.annotLayer.innerHTML = '';
-    for (const an of pv.page.annots) {
-      const st = an.status || 'open';
-      for (const r of an.rects) {
+    for (let i = 0; i < pv.page.annots.length; i++) {
+      const an = pv.page.annots[i];
+      const st = STATUS_MAP[an.status] ? an.status : 'open';
+      for (let j = 0; j < an.rects.length; j++) {
+        const r = an.rects[j];
         const box = document.createElement('div');
         box.className = `hl-box st-${st}`;
         box.style.left = `${r.x * 100}%`;
         box.style.top = `${r.y * 100}%`;
         box.style.width = `${r.w * 100}%`;
         box.style.height = `${r.h * 100}%`;
-        box.addEventListener('pointerdown', (e) => { if (e.pointerType === 'pen' && prefs.tool !== 'text') return; e.stopPropagation(); });
-        box.addEventListener('click', (e) => { if (e.pointerType === 'pen' && prefs.tool !== 'text') return; e.stopPropagation(); openCommentPopover(pv, an, e.clientX, e.clientY); });
         pv.annotLayer.appendChild(box);
       }
 
@@ -3512,12 +3512,19 @@ startxref
       if ((an.comment || repLen || an.isNative) && an.rects.length) {
         const f = an.rects[0];
         const pin = document.createElement('div');
-        pin.className = `comment-pin st-${st}`;
-        pin.textContent = repLen ? `💬${repLen}` : '💬';
+        pin.className = `annot-pin st-${st}`;
+        pin.textContent = repLen ? `${STATUS_MAP[st].icon}${repLen}` : STATUS_MAP[st].icon;
         pin.style.left = `${Math.min(97, (f.x + f.w) * 100)}%`;
         pin.style.top = `${Math.max(2, f.y * 100)}%`;
-        pin.addEventListener('pointerdown', (e) => { if (e.pointerType === 'pen' && prefs.tool !== 'text') return; e.stopPropagation(); });
-        pin.addEventListener('click', (e) => { if (e.pointerType === 'pen' && prefs.tool !== 'text') return; e.stopPropagation(); openCommentPopover(pv, an, e.clientX, e.clientY); });
+        pin.addEventListener('pointerdown', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
+          e.stopPropagation();
+        });
+        pin.addEventListener('click', (e) => {
+          if (e.pointerType === 'pen' && prefs.tool !== 'text') return;
+          e.stopPropagation();
+          openCommentPopover(pv, an, e.clientX, e.clientY);
+        });
         pv.annotLayer.appendChild(pin);
       }
     }
@@ -3548,7 +3555,8 @@ startxref
       reps.innerHTML = '';
       if (an.replies && an.replies.length) {
         reps.style.display = 'flex';
-        for (const r of an.replies) {
+        for (let i = 0; i < an.replies.length; i++) {
+          const r = an.replies[i];
           const d = document.createElement('div');
           d.className = 'cp-reply';
           d.innerHTML = `<div>${esc(r.text)}</div><div style="font-size:10px;color:#8e8e93;margin-top:2px;">${fmtTime(r.ts)}</div>`;
@@ -3575,12 +3583,12 @@ startxref
   function openCommentPopover(pv, an, cx, cy) {
     state.editingAnnot = { pv, an };
     const pop = document.getElementById('comment-popover');
-    pop.style.left = `${clamp(cx - 155, 12, window.innerWidth - 324)}px`;
+    pop.style.left = `${clamp(cx - 158, 12, window.innerWidth - 328)}px`;
     pop.style.top = `${clamp(cy + 12, 98, window.innerHeight - 360)}px`;
     renderCommentPopover();
   }
 
-  // ===== Viewport Pinch-Zoom & Wheel =====
+  // ===== Smooth 2-Finger Pinch Zoom & Wheel =====
   function bindViewport(pane) {
     const vp = pane.vpEl;
     const stage = pane.stageEl;
@@ -3598,6 +3606,7 @@ startxref
         e.preventDefault();
         if (state.cancelStylusFn) state.cancelStylusFn();
         pinching = true;
+        stage.style.willChange = 'transform';
         const [t0, t1] = e.touches;
         startDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
         startMid = { x: (t0.clientX + t1.clientX) * 0.5, y: (t0.clientY + t1.clientY) * 0.5 };
@@ -3625,6 +3634,7 @@ startxref
       if (!pinching || e.touches.length >= 2) return;
       pinching = false;
       stage.style.transform = '';
+      stage.style.willChange = '';
       applyZoom(pane, startZoom * ratio, anchor, lastMid);
       anchor = null;
     };
@@ -3632,7 +3642,7 @@ startxref
     vp.addEventListener('touchcancel', endPinch, { passive: true });
   }
 
-  // ===== UI Sync: Tabs, Sidebar, Split View, Modal, Toolbar =====
+  // ===== UI Sync: Tabs, Sidebar (Lazy Thumbs), Split View, Modal, Toolbar =====
   function setActivePane(i) {
     state.activePane = i;
     panes.forEach((p, idx) => p.el.classList.toggle('active-pane', idx === i));
@@ -3646,7 +3656,8 @@ startxref
     document.getElementById('open-count').textContent = String(state.docs.length);
     bar.innerHTML = '';
     const activeId = activePaneObj().docId;
-    for (const d of state.docs) {
+    for (let i = 0; i < state.docs.length; i++) {
+      const d = state.docs[i];
       const tab = document.createElement('div');
       tab.className = `pdf-tab${d.id === activeId ? ' active' : ''}`;
       tab.innerHTML = `<span class="pdf-tab-name">${esc(d.name)}</span><button class="pdf-tab-x" title="閉じる">✕</button>`;
@@ -3686,32 +3697,57 @@ startxref
     });
   }
 
+  async function renderThumbLazy(doc, idx, imgEl) {
+    if (doc.thumbs.has(idx)) { imgEl.src = doc.thumbs.get(idx); return; }
+    try {
+      const pg = await doc.proxy.getPage(idx + 1);
+      const vp1 = pg.getViewport({ scale: 1 });
+      const vp = pg.getViewport({ scale: 150 / vp1.width });
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.floor(vp.width));
+      c.height = Math.max(1, Math.floor(vp.height));
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      await pg.render({ canvasContext: ctx, viewport: vp }).promise;
+      const url = c.toDataURL('image/jpeg', 0.72);
+      doc.thumbs.set(idx, url);
+      imgEl.src = url;
+    } catch (_) {}
+  }
+
   function renderSidebar() {
+    if (!state.sidebarOpen) return;
     const doc = activeDocObj();
     const pgEl = document.getElementById('sb-pages');
     const cmEl = document.getElementById('sb-comments');
-    const dcEl = document.getElementById('sb-docs');
 
     pgEl.innerHTML = '';
     if (doc) {
-      doc.pages.forEach((_, idx) => {
+      for (let idx = 0; idx < doc.pages.length; idx++) {
         const card = document.createElement('div');
         card.className = 'thumb-card';
         card.dataset.idx = String(idx);
-        const u = doc.thumbs.get(idx);
-        card.innerHTML = `${u ? `<img src="${u}" style="width:100%;border-radius:4px;display:block;" alt="" />` : '<div style="height:100px;background:#f2f2f7;border-radius:4px;"></div>'}<div style="font-size:11px;font-weight:600;color:var(--sub);margin-top:4px;">ページ ${idx + 1}</div>`;
+        const img = document.createElement('img');
+        img.style.cssText = 'width:100%;min-height:90px;background:#f2f2f7;border-radius:4px;display:block;';
+        img.alt = `ページ ${idx + 1}`;
+        const lbl = document.createElement('div');
+        lbl.style.cssText = 'font-size:11px;font-weight:600;color:var(--sub);margin-top:4px;';
+        lbl.textContent = `ページ ${idx + 1}`;
+        card.append(img, lbl);
         card.addEventListener('click', () => {
           const pv = activePaneObj().pageViews[idx];
           if (pv) activePaneObj().vpEl.scrollTo({ top: Math.max(0, pv.wrap.offsetTop - 12), behavior: 'smooth' });
         });
         pgEl.appendChild(card);
-      });
+        if (idx < 12 || doc.thumbs.has(idx)) renderThumbLazy(doc, idx, img);
+      }
     }
 
     cmEl.innerHTML = '';
     const fRow = document.createElement('div');
     fRow.className = 'filter-row';
-    [['all', 'すべて'], ['open', '未対応'], ['review', '確認中'], ['done', '完了'], ['rejected', '却下']].forEach(([k, lbl]) => {
+    [['all', 'すべて'], ['open', '未対応'], ['reviewing', '確認中'], ['resolved', '完了'], ['rejected', '却下']].forEach(([k, lbl]) => {
       const b = document.createElement('button');
       b.className = `filter-chip${state.commentFilter === k ? ' active' : ''}`;
       b.textContent = lbl;
@@ -3722,9 +3758,11 @@ startxref
 
     if (doc) {
       let count = 0;
-      doc.pages.forEach((p, idx) => {
-        for (const an of p.annots) {
-          const st = an.status || 'open';
+      for (let idx = 0; idx < doc.pages.length; idx++) {
+        const p = doc.pages[idx];
+        for (let j = 0; j < p.annots.length; j++) {
+          const an = p.annots[j];
+          const st = STATUS_MAP[an.status] ? an.status : 'open';
           if (state.commentFilter !== 'all' && st !== state.commentFilter) continue;
           count++;
           const card = document.createElement('div');
@@ -3746,18 +3784,8 @@ startxref
           });
           cmEl.appendChild(card);
         }
-      });
-      if (!count) cmEl.insertAdjacentHTML('beforeend', '<div style="font-size:12px;color:#8e8e93;text-align:center;margin-top:20px;">該当するコメントはありません</div>');
-    }
-
-    dcEl.innerHTML = '';
-    for (const d of state.docs) {
-      const card = document.createElement('div');
-      card.className = 'annot-card';
-      card.style.borderColor = doc && d.id === doc.id ? 'var(--accent)' : '';
-      card.innerHTML = `<div style="font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${esc(d.name)}</div><div style="font-size:10.5px;color:var(--sub);margin-top:2px;">${d.pages.length} ページ</div>`;
-      card.addEventListener('click', () => { assignDocToPane(activePaneObj(), d.id); saveWorkspaceMeta(); renderTabs(); syncPaneSelectors(); });
-      dcEl.appendChild(card);
+      }
+      if (!count) cmEl.insertAdjacentHTML('beforeend', '<div style="font-size:12px;color:#8e8e93;text-align:center;margin-top:20px;">該当する注釈はありません</div>');
     }
   }
 
@@ -3765,18 +3793,19 @@ startxref
     const grid = document.getElementById('modal-grid');
     document.getElementById('modal-count').textContent = String(state.docs.length);
     grid.innerHTML = '';
-    for (const d of state.docs) {
+    for (let i = 0; i < state.docs.length; i++) {
+      const d = state.docs[i];
       const aCount = d.pages.reduce((s, p) => s + p.annots.length, 0);
       const sCount = d.pages.reduce((s, p) => s + p.strokes.length, 0);
       const card = document.createElement('div');
       card.className = `doc-card${panes[0].docId === d.id || (state.split && panes[1].docId === d.id) ? ' active' : ''}`;
       card.innerHTML = `
         <div class="doc-card-title">${esc(d.name)}</div>
-        <div class="doc-card-meta"><span>${d.pages.length}P</span><span>手書き ${sCount}</span><span>コメント ${aCount}</span></div>
+        <div class="doc-card-meta"><span>${d.pages.length}P</span><span>手書き ${sCount}</span><span>注釈 ${aCount}</span></div>
         <div class="doc-card-acts">
           <button data-m="left">左で開く</button>
           <button data-m="right">右で開く</button>
-          <button data-m="close" style="color:var(--danger);flex:0 0 44px;">削除</button>
+          <button data-m="close" style="color:var(--danger);flex:0 0 44px;">閉じる</button>
         </div>`;
       card.querySelector('[data-m="left"]').addEventListener('click', () => {
         assignDocToPane(panes[0], d.id); setActivePane(0); saveWorkspaceMeta(); renderTabs(); syncPaneSelectors();
@@ -3806,8 +3835,7 @@ startxref
     customWrap.classList.toggle('active', !matchedSwatch);
     if (!matchedSwatch) customWrap.style.background = prefs.color;
 
-    const jpLbl = { auto: '日本語:自動', force: '日本語:強制', standard: '日本語:標準' };
-    document.getElementById('btn-jp').textContent = jpLbl[prefs.jpMode] || '日本語:自動';
+    document.getElementById('btn-jp').classList.toggle('active', prefs.jpRecover);
 
     const t = getActiveThicknessTool();
     const list = prefs.presets[t];
@@ -3862,12 +3890,14 @@ startxref
         const n = parseInt((h || '#1c1c1e').replace('#', ''), 16);
         return rgb(((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255);
       };
-      for (const pg of doc.pages) {
+      for (let i = 0; i < doc.pages.length; i++) {
+        const pg = doc.pages[i];
         const [copied] = await out.copyPages(src, [pg.pageIndex]);
         const op = out.addPage(copied);
         const { width: pw, height: ph } = op.getSize();
         const sx = pw / pg.baseWidth, sy = ph / pg.baseHeight;
-        for (const s of pg.strokes) {
+        for (let j = 0; j < pg.strokes.length; j++) {
+          const s = pg.strokes[j];
           const col = hexRgb(s.color);
           const th = Math.max(0.6, s.width * sx);
           const al = s.tool === 'highlighter' ? 0.34 : 1.0;
@@ -3891,9 +3921,11 @@ startxref
             }
           }
         }
-        for (const an of pg.annots) {
+        for (let j = 0; j < pg.annots.length; j++) {
+          const an = pg.annots[j];
           if (an.isNative) continue;
-          for (const r of an.rects) {
+          for (let k = 0; k < an.rects.length; k++) {
+            const r = an.rects[k];
             op.drawRectangle({ x: r.x * pw, y: (1 - (r.y + r.h)) * ph, width: r.w * pw, height: r.h * ph, color: rgb(1, 0.84, 0.04), opacity: 0.35 });
           }
         }
@@ -3923,6 +3955,7 @@ startxref
     document.getElementById('btn-sidebar').addEventListener('click', () => {
       state.sidebarOpen = !state.sidebarOpen;
       document.getElementById('sidebar').classList.toggle('collapsed', !state.sidebarOpen);
+      if (state.sidebarOpen) renderSidebar();
     });
     document.querySelectorAll('.sb-tab').forEach((t) => {
       t.addEventListener('click', () => {
@@ -3930,7 +3963,6 @@ startxref
         document.querySelectorAll('.sb-tab').forEach((x) => x.classList.toggle('active', x.dataset.tab === state.sidebarTab));
         document.getElementById('sb-pages').style.display = state.sidebarTab === 'pages' ? 'block' : 'none';
         document.getElementById('sb-comments').style.display = state.sidebarTab === 'comments' ? 'block' : 'none';
-        document.getElementById('sb-docs').style.display = state.sidebarTab === 'docs' ? 'block' : 'none';
       });
     });
 
@@ -3939,9 +3971,10 @@ startxref
     document.getElementById('modal-add').addEventListener('click', () => fi.click());
     document.getElementById('modal-sample').addEventListener('click', openSampleDoc);
     fi.addEventListener('change', async (e) => {
-      for (const f of Array.from(e.target.files || [])) {
-        await openPdfBytes(new Uint8Array(await f.arrayBuffer()), f.name);
-        showToast(`「${f.name}」を開きました`);
+      const files = Array.from(e.target.files || []);
+      for (let i = 0; i < files.length; i++) {
+        await openPdfBytes(new Uint8Array(await files[i].arrayBuffer()), files[i].name);
+        showToast(`「${files[i].name}」を開きました`);
       }
       fi.value = '';
       if (document.getElementById('list-modal').classList.contains('open')) renderListModal();
@@ -3949,16 +3982,25 @@ startxref
 
     document.getElementById('btn-list').addEventListener('click', () => { renderListModal(); document.getElementById('list-modal').classList.add('open'); });
     document.getElementById('modal-close').addEventListener('click', () => document.getElementById('list-modal').classList.remove('open'));
+    document.getElementById('list-modal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('list-modal')) document.getElementById('list-modal').classList.remove('open');
+    });
     document.getElementById('btn-export').addEventListener('click', exportPdf);
     document.getElementById('btn-undo').addEventListener('click', doUndo);
     document.getElementById('btn-redo').addEventListener('click', doRedo);
     document.getElementById('btn-split').addEventListener('click', toggleSplit);
     document.getElementById('btn-jp').addEventListener('click', () => {
-      const ord = ['auto', 'standard', 'force'];
-      prefs.jpMode = ord[(ord.indexOf(prefs.jpMode) + 1) % ord.length];
+      prefs.jpRecover = !prefs.jpRecover;
       savePrefs();
       syncToolbarUI();
-      panes.forEach((p) => { p.pageViews.forEach((pv) => { pv.renderedKey = ''; clearHd(pv); }); scheduleRender(p, true); });
+      panes.forEach((p) => {
+        p.pageViews.forEach((pv) => {
+          pv.jpOverlay.classList.toggle('active', prefs.jpRecover);
+          pv.textKey = '';
+        });
+        scheduleRender(p, true);
+      });
+      showToast(prefs.jpRecover ? '日本語補完表示: ON' : '日本語補完表示: OFF');
     });
 
     document.querySelectorAll('.tool-btn').forEach((b) => {
@@ -4025,7 +4067,7 @@ startxref
       if (!state.pendingSel) return;
       state.editingAnnot = null;
       const pop = document.getElementById('comment-popover');
-      pop.style.left = `${clamp((window.innerWidth - 310) * 0.5, 12, window.innerWidth - 324)}px`;
+      pop.style.left = `${clamp((window.innerWidth - 316) * 0.5, 12, window.innerWidth - 328)}px`;
       pop.style.top = `${clamp(window.innerHeight * 0.28, 98, window.innerHeight - 320)}px`;
       renderCommentPopover();
       document.getElementById('cp-input').focus();
@@ -4068,14 +4110,14 @@ startxref
       showToast('コメントを削除しました');
     });
 
-    // Auto-close popovers when tapping anywhere on PDF viewport
+    // Auto-close popovers when tapping outside (passive, never blocks UI)
     const dismissOnOutside = (e) => {
       const t = e.target;
       if (!t || !t.closest) return;
       if (document.getElementById('stroke-popover').classList.contains('open') && !t.closest('#stroke-popover') && !t.closest('.preset-btn')) {
         closeStrokePopover();
       }
-      if (document.getElementById('comment-popover').classList.contains('open') && !t.closest('#comment-popover') && !t.closest('#text-selection-bar') && !t.closest('.comment-pin') && !t.closest('.hl-box')) {
+      if (document.getElementById('comment-popover').classList.contains('open') && !t.closest('#comment-popover') && !t.closest('#text-selection-bar') && !t.closest('.annot-pin')) {
         closeCommentPopover();
       }
     };
@@ -4109,15 +4151,15 @@ startxref
 
   // ===== Bootstrap =====
   window.addEventListener('load', async () => {
-    loadPrefs();
+    await loadPrefs();
     bindEvents();
     syncToolbarUI();
 
     try {
       const ws = await safeIDB.get('meta', 'ws');
       if (ws && Array.isArray(ws.docIds) && ws.docIds.length) {
-        for (const id of ws.docIds) {
-          const rec = await safeIDB.get('pdfs', id);
+        for (let i = 0; i < ws.docIds.length; i++) {
+          const rec = await safeIDB.get('pdfs', ws.docIds[i]);
           if (rec && rec.bytes) await openPdfBytes(rec.bytes, rec.name, rec.id, true);
         }
       }
@@ -4127,13 +4169,13 @@ startxref
         if (ws && ws.split) {
           state.splitRatio = clamp(ws.splitRatio || 0.5, 0.25, 0.75);
           toggleSplit();
-          const rightId = (ws.paneDocs && getDoc(ws.paneDocs[1])) ? ws.paneDocs[1] : leftId;
+          const rightId = (ws && ws.paneDocs && getDoc(ws.paneDocs[1])) ? ws.paneDocs[1] : leftId;
           assignDocToPane(panes[1], rightId);
         }
         renderTabs();
         syncPaneSelectors();
       } else {
-        await openSampleDoc();
+        assignDocToPane(panes[0], null);
       }
     } catch (_) {
       assignDocToPane(panes[0], null);
