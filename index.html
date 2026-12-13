@@ -345,7 +345,7 @@
 
     /* Full SVG Vector Layers */
     .ink-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 15; pointer-events: none; overflow: visible; }
-    .svg-hl-layer { mix-blend-mode: multiply; opacity: 0.36; }
+    .svg-hl-layer, .live-hl-layer { mix-blend-mode: multiply; opacity: 0.36; isolation: isolate; }
     .live-svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 20; pointer-events: none; overflow: visible; }
     .draw-hit { position: absolute; inset: 0; z-index: 25; touch-action: pan-x pan-y pinch-zoom; }
     body.mode-text .draw-hit, body.mode-hand .draw-hit { pointer-events: none !important; }
@@ -1243,6 +1243,82 @@
     return out;
   }
 
+  // Filter near-zero distance points and tessellate with Centripetal Catmull-Rom (alpha = 0.5)
+  // so curves never overshoot or self-intersect.
+  function tessellateCentripetalCR(rawPts, isHighlighter = false, strokeWidth = 2) {
+    if (!rawPts || !rawPts.length) return [];
+    const cleaned = [];
+    const minStep = isHighlighter ? Math.max(2.4, (strokeWidth || 16) * 0.22) : 0.35;
+    const minStepSq = minStep * minStep;
+    for (let i = 0; i < rawPts.length; i++) {
+      const p = rawPts[i];
+      if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+      if (!cleaned.length) { cleaned.push({ x: p.x, y: p.y }); continue; }
+      const last = cleaned[cleaned.length - 1];
+      if ((p.x - last.x) ** 2 + (p.y - last.y) ** 2 >= minStepSq) cleaned.push({ x: p.x, y: p.y });
+    }
+    const tail = rawPts[rawPts.length - 1];
+    if (tail && Number.isFinite(tail.x) && Number.isFinite(tail.y) && cleaned.length) {
+      const last = cleaned[cleaned.length - 1];
+      if ((tail.x - last.x) ** 2 + (tail.y - last.y) ** 2 > 0.04) cleaned.push({ x: tail.x, y: tail.y });
+    }
+    if (cleaned.length <= 2) return cleaned;
+
+    const out = [cleaned[0]];
+    const alpha = 0.5;
+    const maxTotal = isHighlighter ? 600 : 1200;
+    const n = cleaned.length;
+
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = cleaned[Math.max(0, i - 1)];
+      const p1 = cleaned[i];
+      const p2 = cleaned[i + 1];
+      const p3 = cleaned[Math.min(n - 1, i + 2)];
+
+      const d01 = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+      const d12 = Math.hypot(p2.x - p1.x, p2.y - p1.y);
+      const d23 = Math.hypot(p3.x - p2.x, p3.y - p2.y);
+      if (d12 < 0.05) continue;
+
+      // Adaptive subdivision based on segment length & curvature, bounded for 60-120fps
+      let steps = Math.max(1, Math.min(8, Math.ceil(d12 / (isHighlighter ? 2.5 : 1.6))));
+      if (out.length + steps > maxTotal) steps = 1;
+
+      if (steps === 1 || d01 < 1e-4 || d23 < 1e-4) {
+        out.push({ x: p2.x, y: p2.y });
+        continue;
+      }
+
+      const t0 = 0;
+      const t1 = t0 + Math.pow(d01, alpha);
+      const t2 = t1 + Math.pow(d12, alpha);
+      const t3 = t2 + Math.pow(d23, alpha);
+
+      for (let s = 1; s <= steps; s++) {
+        const t = t1 + (t2 - t1) * (s / steps);
+        const A1x = ((t1 - t) / (t1 - t0)) * p0.x + ((t - t0) / (t1 - t0)) * p1.x;
+        const A1y = ((t1 - t) / (t1 - t0)) * p0.y + ((t - t0) / (t1 - t0)) * p1.y;
+        const A2x = ((t2 - t) / (t2 - t1)) * p1.x + ((t - t1) / (t2 - t1)) * p2.x;
+        const A2y = ((t2 - t) / (t2 - t1)) * p1.y + ((t - t1) / (t2 - t1)) * p2.y;
+        const A3x = ((t3 - t) / (t3 - t2)) * p2.x + ((t - t2) / (t3 - t2)) * p3.x;
+        const A3y = ((t3 - t) / (t3 - t2)) * p2.y + ((t - t2) / (t3 - t2)) * p3.y;
+
+        const B1x = ((t2 - t) / (t2 - t0)) * A1x + ((t - t0) / (t2 - t0)) * A2x;
+        const B1y = ((t2 - t) / (t2 - t0)) * A1y + ((t - t0) / (t2 - t0)) * A2y;
+        const B2x = ((t3 - t) / (t3 - t1)) * A2x + ((t - t1) / (t3 - t1)) * A3x;
+        const B2y = ((t3 - t) / (t3 - t1)) * A2y + ((t - t1) / (t3 - t1)) * A3y;
+
+        const Cx = ((t2 - t) / (t2 - t1)) * B1x + ((t - t1) / (t2 - t1)) * B2x;
+        const Cy = ((t2 - t) / (t2 - t1)) * B1y + ((t - t1) / (t2 - t1)) * B2y;
+        if (Number.isFinite(Cx) && Number.isFinite(Cy)) out.push({ x: Cx, y: Cy });
+      }
+    }
+    return out;
+  }
+
+  // Zero-Gap Convex Capsule Vector Path:
+  // Emits independent "M x0 y0 L x1 y1" round-cap capsule segments so WebKit/Chromium
+  // never suffers from linejoin folding or Bezier offset winding cancellation (gaps/notches).
   function buildStrokePathD(s) {
     const f = (n) => n.toFixed(2);
     if (s.shapeType === 'line' && s.points && s.points.length >= 2) {
@@ -1251,31 +1327,33 @@
     }
     if ((s.shapeType === 'rect' || s.shapeType === 'triangle') && s.shapeMeta && Array.isArray(s.shapeMeta.corners) && s.shapeMeta.corners.length >= 3) {
       const c = s.shapeMeta.corners;
-      return `M ${f(c[0].x)} ${f(c[0].y)} ` + c.slice(1).map((p) => `L ${f(p.x)} ${f(p.y)}`).join(' ') + ' Z';
+      const segs = [];
+      for (let i = 0; i < c.length; i++) {
+        const a = c[i], b = c[(i + 1) % c.length];
+        segs.push(`M ${f(a.x)} ${f(a.y)} L ${f(b.x)} ${f(b.y)}`);
+      }
+      return segs.join(' ');
     }
     if (s.shapeType === 'ellipse' && s.shapeMeta) {
       const { cx, cy, rx, ry } = s.shapeMeta;
-      const rX = Math.max(1, rx), rY = Math.max(1, ry);
+      const minR = Math.max(1, (s.width || 2) * 0.55);
+      const rX = Math.max(minR, rx), rY = Math.max(minR, ry);
       return `M ${f(cx - rX)} ${f(cy)} A ${f(rX)} ${f(rY)} 0 1 0 ${f(cx + rX)} ${f(cy)} A ${f(rX)} ${f(rY)} 0 1 0 ${f(cx - rX)} ${f(cy)} Z`;
     }
-    const rawPts = s.points || [];
-    const pts = s.tool === 'highlighter' ? decimatePoints(rawPts, Math.max(3, (s.width || 16) * 0.25)) : rawPts;
+    const pts = tessellateCentripetalCR(s.points || [], s.tool === 'highlighter', s.width || 2);
     if (!pts.length) return '';
-    if (pts.length === 1) return `M ${f(pts[0].x)} ${f(pts[0].y)} L ${f(pts[0].x + 0.05)} ${f(pts[0].y)}`;
-    if (pts.length === 2) return `M ${f(pts[0].x)} ${f(pts[0].y)} L ${f(pts[1].x)} ${f(pts[1].y)}`;
-    let d = `M ${f(pts[0].x)} ${f(pts[0].y)}`;
+    if (pts.length === 1) return `M ${f(pts[0].x)} ${f(pts[0].y)} L ${f(pts[0].x + 0.01)} ${f(pts[0].y)}`;
+    const segs = new Array(pts.length - 1);
     for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-      const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-      const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-      d += ` C ${f(c1x)} ${f(c1y)} ${f(c2x)} ${f(c2y)} ${f(p2.x)} ${f(p2.y)}`;
+      const a = pts[i], b = pts[i + 1];
+      segs[i] = `M ${f(a.x)} ${f(a.y)} L ${f(b.x)} ${f(b.y)}`;
     }
-    return d;
+    return segs.join(' ');
   }
 
   function createStrokeSvgElement(s) {
     return svgEl('path', {
-      fill: 'none', stroke: s.color, 'stroke-opacity': '1', 'stroke-width': s.width,
+      fill: 'none', stroke: s.color, opacity: '1', 'stroke-opacity': '1', 'stroke-width': s.width,
       'stroke-linecap': 'round', 'stroke-linejoin': 'round',
       'data-id': s.id || '', d: buildStrokePathD(s),
     });
@@ -1772,14 +1850,14 @@
             appendParallelGuide(snappedShape.parallelRef, snappedShape.shapeType === 'line' ? { p1: snappedShape.points[0], p2: snappedShape.points[snappedShape.points.length - 1] } : null);
           }
           const el = createStrokeSvgElement({ tool: curStroke.tool, color: curStroke.color, width: curStroke.width, shapeType: snappedShape.shapeType, shapeMeta: snappedShape.shapeMeta, points: snappedShape.points });
-          if (isHl) { const g = svgEl('g', { style: 'mix-blend-mode:multiply;opacity:0.36;' }); g.appendChild(el); live.appendChild(g); }
+          if (isHl) { const g = svgEl('g', { class: 'live-hl-layer' }); g.appendChild(el); live.appendChild(g); }
           else live.appendChild(el);
           return;
         }
         const d = buildStrokePathD(curStroke);
         if (!livePathEl) {
-          livePathEl = svgEl('path', { fill: 'none', stroke: curStroke.color, 'stroke-opacity': '1', 'stroke-width': curStroke.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d });
-          if (isHl) { const g = svgEl('g', { style: 'mix-blend-mode:multiply;opacity:0.36;' }); g.appendChild(livePathEl); live.appendChild(g); }
+          livePathEl = svgEl('path', { fill: 'none', stroke: curStroke.color, opacity: '1', 'stroke-opacity': '1', 'stroke-width': curStroke.width, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', d });
+          if (isHl) { const g = svgEl('g', { class: 'live-hl-layer' }); g.appendChild(livePathEl); live.appendChild(g); }
           else live.appendChild(livePathEl);
         } else {
           livePathEl.setAttribute('d', d);
@@ -2420,20 +2498,14 @@
               closePath()
             );
           } else {
-            const rawPts = s.points || [];
-            const pts = isHl ? decimatePoints(rawPts, Math.max(3, (s.width || 16) * 0.25)) : rawPts;
+            const pts = tessellateCentripetalCR(s.points || [], isHl, s.width || 2);
             if (!pts.length) continue;
             ops.push(moveTo(toX(pts[0].x), toY(pts[0].y)));
             if (pts.length === 1) {
-              ops.push(lineTo(toX(pts[0].x + 0.05), toY(pts[0].y)));
-            } else if (pts.length === 2) {
-              ops.push(lineTo(toX(pts[1].x), toY(pts[1].y)));
+              ops.push(lineTo(toX(pts[0].x + 0.01), toY(pts[0].y)));
             } else {
-              for (let k = 0; k < pts.length - 1; k++) {
-                const p0 = pts[Math.max(0, k - 1)], p1 = pts[k], p2 = pts[k + 1], p3 = pts[Math.min(pts.length - 1, k + 2)];
-                const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
-                const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
-                ops.push(appendBezierCurve(toX(c1x), toY(c1y), toX(c2x), toY(c2y), toX(p2.x), toY(p2.y)));
+              for (let k = 1; k < pts.length; k++) {
+                ops.push(lineTo(toX(pts[k].x), toY(pts[k].y)));
               }
             }
           }
