@@ -763,6 +763,211 @@
     .annot-pin.st-done { background: var(--st-done); }
     .annot-pin.st-rejected { background: var(--st-rejected); }
 
+    /* ===== Google Scholar Style Inline Reference Hotspots & Preview Card ===== */
+    .ref-link-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 25;
+      overflow: hidden;
+    }
+    body.hide-ref-links .ref-link-layer { display: none; }
+    body.is-drawing .ref-hotspot { pointer-events: none !important; }
+
+    .ref-hotspot {
+      position: absolute;
+      pointer-events: auto;
+      cursor: pointer;
+      border-radius: 3px;
+      background: rgba(79, 70, 229, 0.08);
+      border-bottom: 1.5px dashed rgba(79, 70, 229, 0.72);
+      transition: background 0.14s, border-color 0.14s, box-shadow 0.14s;
+      touch-action: manipulation;
+    }
+    .ref-hotspot:hover, .ref-hotspot.active {
+      background: rgba(79, 70, 229, 0.22);
+      border-bottom: 2px solid #4f46e5;
+      box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.18);
+    }
+
+    @keyframes refJumpPulse {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.9), 0 0 14px rgba(79, 70, 229, 0.45); background: rgba(79, 70, 229, 0.18); }
+      50% { box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.95), 0 0 22px rgba(14, 165, 233, 0.65); background: rgba(14, 165, 233, 0.24); }
+    }
+    .ref-target-highlight {
+      position: absolute;
+      border-radius: 5px;
+      pointer-events: none;
+      z-index: 28;
+      animation: refJumpPulse 1.3s ease-in-out infinite;
+    }
+
+    #ref-preview-popover {
+      position: fixed;
+      z-index: 375;
+      width: 356px;
+      max-width: calc(100vw - 24px);
+      max-height: 460px;
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid rgba(79, 70, 229, 0.25);
+      border-radius: 16px;
+      padding: 13px 14px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.22);
+      display: none;
+      flex-direction: column;
+      gap: 9px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    #ref-preview-popover.open { display: flex; }
+    .rp-tabs {
+      display: flex;
+      gap: 5px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .rp-tabs::-webkit-scrollbar { display: none; }
+    .rp-tab {
+      height: 24px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f1f5f9;
+      color: var(--sub);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .rp-tab.active {
+      background: #4f46e5;
+      color: #fff;
+      border-color: #4f46e5;
+    }
+    .rp-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(79, 70, 229, 0.12);
+      color: #4338ca;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .rp-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .rp-authors {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e40af;
+      background: #eff6ff;
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 8px;
+      padding: 5px 8px;
+      line-height: 1.4;
+    }
+    .rp-meta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--sub);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .rp-raw {
+      font-size: 11px;
+      line-height: 1.45;
+      color: #475569;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      max-height: 92px;
+      overflow-y: auto;
+      word-break: break-word;
+    }
+    .rp-actions {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+      margin-top: 2px;
+    }
+    .rp-act-btn {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .rp-act-btn:hover { background: #f1f5f9; }
+    .rp-act-btn.primary {
+      background: rgba(79, 70, 229, 0.12);
+      color: #4338ca;
+      border-color: rgba(79, 70, 229, 0.28);
+    }
+
+    #ref-return-bar {
+      position: fixed;
+      bottom: calc(var(--safe-b) + 20px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 365;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      padding: 6px 8px 6px 14px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.32);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    #ref-return-bar.open { display: flex; }
+    #ref-return-btn {
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: none;
+      background: #4f46e5;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #ref-return-close {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #cbd5e1;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     /* Comment Popover & List Modal */
     #comment-popover {
       position: fixed;
@@ -999,12 +1204,41 @@
       </div>
 
       <div class="grp">
+        <button class="pill-btn active" id="btn-ref-links" title="文中の引用リンク表示切替">
+          <span>引用リンク</span><span class="badge" id="ref-count" style="background:#4f46e5;">0</span>
+        </button>
         <button class="pill-btn" id="btn-split" title="2画面分割切替">2画面分割</button>
         <div class="page-pill" id="page-counter">0 / 0</div>
         <button class="pill-btn" id="btn-jp" title="日本語システムフォント強制切替">日本語表示</button>
       </div>
     </div>
   </header>
+
+  <!-- Inline Citation Preview Popover -->
+  <div id="ref-preview-popover" role="dialog" aria-label="引用文献プレビュー">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <span class="rp-badge" id="rp-badge">[1]</span>
+      <button id="rp-close" style="border:none;background:none;font-size:16px;color:#94a3b8;cursor:pointer;padding:2px 4px;">✕</button>
+    </div>
+    <div class="rp-tabs" id="rp-tabs" style="display:none;"></div>
+    <div class="rp-title" id="rp-title"></div>
+    <div class="rp-authors" id="rp-authors"></div>
+    <div class="rp-meta" id="rp-meta"></div>
+    <div class="rp-raw" id="rp-raw"></div>
+    <div class="rp-actions">
+      <button class="rp-act-btn" id="rp-copy">📋 引用コピー</button>
+      <button class="rp-act-btn" id="rp-scholar">🎓 Scholar検索</button>
+      <button class="rp-act-btn primary" id="rp-jump">↓ 参考文献へ移動</button>
+      <button class="rp-act-btn primary" id="rp-to-annot">📌 注釈メモ化</button>
+    </div>
+  </div>
+
+  <!-- Return to Reading Position Floating Pill -->
+  <div id="ref-return-bar">
+    <span id="ref-return-label">参考文献を表示中</span>
+    <button id="ref-return-btn">↩ 元の読む位置へ戻る</button>
+    <button id="ref-return-close" title="閉じる">✕</button>
+  </div>
 
   <!-- Width Slider Popover -->
   <div id="stroke-popover">
@@ -1278,6 +1512,7 @@
     tool: 'pen',
     color: '#1c1c1e',
     jpFontFallbackMode: false,
+    showRefLinks: true,
     presets: { pen: [1.5, 2.5, 5.0], highlighter: [12.0, 20.0, 30.0], eraser: [16.0, 28.0, 44.0] },
     activeSlot: { pen: 0, highlighter: 1, eraser: 1 },
   };
@@ -1290,6 +1525,7 @@
     if (d.tool && ['select', 'pen', 'highlighter', 'eraser', 'lasso', 'annot'].includes(d.tool)) prefs.tool = d.tool;
     if (d.color) prefs.color = d.color;
     if (typeof d.jpFontFallbackMode === 'boolean') prefs.jpFontFallbackMode = d.jpFontFallbackMode;
+    if (typeof d.showRefLinks === 'boolean') prefs.showRefLinks = d.showRefLinks;
     ['pen', 'highlighter', 'eraser'].forEach((t) => {
       if (Array.isArray(d.presets && d.presets[t]) && d.presets[t].length === 3) {
         prefs.presets[t] = d.presets[t].map((n) => clamp(Number(n) || 2, 0.5, 48));
@@ -1333,6 +1569,9 @@
     pendingSel: null,
     editingAnnot: null,
     cancelStylusFn: null,
+    refPreview: null,
+    refJumpHighlight: null,
+    returnLocation: null,
   };
 
   const panes = [0, 1].map((i) => ({
@@ -1430,38 +1669,64 @@
         const pdf = await PDFDocument.create();
         const font = await pdf.embedFont(StandardFonts.Helvetica);
         const bold = await pdf.embedFont(StandardFonts.HelveticaBold);
+        const italic = await pdf.embedFont(StandardFonts.HelveticaOblique);
 
         const p1 = pdf.addPage([595, 842]);
-        p1.drawRectangle({ x: 40, y: 740, width: 515, height: 64, color: rgb(0.94, 0.96, 1), borderColor: rgb(0.78, 0.85, 0.98), borderWidth: 1 });
-        p1.drawText('PDF Studio Pro Web - SVG Vector Edition', { x: 56, y: 778, size: 17, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p1.drawText('Page 1 / 2 | PDF-Only Pinch Zoom, Apple Pencil Ink & Vector Export', { x: 56, y: 754, size: 10.5, font, color: rgb(0.38, 0.42, 0.48) });
+        p1.drawRectangle({ x: 40, y: 734, width: 515, height: 70, color: rgb(0.94, 0.96, 1), borderColor: rgb(0.78, 0.85, 0.98), borderWidth: 1 });
+        p1.drawText('Attention, Scaling Laws, and Interactive PDF Reading', { x: 54, y: 778, size: 16.5, font: bold, color: rgb(0.1, 0.12, 0.16) });
+        p1.drawText('Sample Academic Paper | Tap [1], [2, 3], or (Vaswani et al., 2017) for Inline Preview', { x: 54, y: 754, size: 10.5, font: italic, color: rgb(0.32, 0.38, 0.52) });
 
         const lines = [
-          '1. Crisp SVG Vector Ink (GoodNotes-Style Thin Pen):',
-          '   Pinch-zoom up to 4x: top UI stays locked at 100%, ink stays razor-sharp.',
+          '1. Introduction & Inline Citation Preview:',
+          'Modern sequence transduction models rely heavily on self-attention mechanisms [1],',
+          'eliminating recurrence entirely (Vaswani et al., 2017). Subsequent pre-training',
+          'architectures such as BERT and GPT demonstrated strong transfer learning [2, 3],',
+          'while empirical scaling laws showed predictable power-law gains across compute [1-3].',
           '',
-          '2. Hold-to-Snap Shapes & Parallel Line Snapping:',
-          '   Draw a line, rectangle, circle, or triangle and hold still for 0.4s.',
-          '   Draw near an existing line angle (+/-8.5 deg) to snap parallel!',
+          '2. Apple Pencil Vector Ink & Parallel Line Snapping:',
+          'Pinch-zoom up to 4x: top UI stays locked at 100%, and SVG vector ink remains crisp.',
+          'Hold still for 0.4s after drawing a line, rectangle, circle, or triangle to snap.',
+          'Draw near an existing line angle (+/-8.5 deg) to trigger parallel snapping.',
           '',
-          '3. Stroke-Unit Eraser with Red Circle Indicator:',
-          '   Hover or drag with the eraser to see the exact red hit radius.',
-          '',
-          '4. True Vector PDF Export (pdf-lib Native Operators):',
-          '   Exports native PDF vector paths & Multiply highlighters cleanly.',
+          '3. Stroke Eraser & Annotation Cards:',
+          'Hover or drag with the eraser to preview the exact red hit circle radius.',
         ];
         let y = 700;
         for (let i = 0; i < lines.length; i++) {
-          if (lines[i]) p1.drawText(lines[i], { x: 48, y, size: 11.5, font, color: rgb(0.14, 0.14, 0.16) });
+          if (lines[i]) {
+            const isHeading = /^[1-3]\.\s/.test(lines[i]);
+            p1.drawText(lines[i], { x: 48, y, size: isHeading ? 12 : 11, font: isHeading ? bold : font, color: rgb(0.13, 0.14, 0.17) });
+          }
           y -= 21;
         }
-        p1.drawLine({ start: { x: 64, y: 350 }, end: { x: 420, y: 415 }, thickness: 1.4, color: rgb(0.55, 0.65, 0.85) });
-        p1.drawText('Reference slanted line for parallel snapping practice:', { x: 64, y: 328, size: 10, font, color: rgb(0.45, 0.48, 0.55) });
+        p1.drawLine({ start: { x: 64, y: 365 }, end: { x: 420, y: 425 }, thickness: 1.4, color: rgb(0.55, 0.65, 0.85) });
+        p1.drawText('Reference slanted line for parallel snapping practice:', { x: 64, y: 344, size: 10, font, color: rgb(0.45, 0.48, 0.55) });
 
         const p2 = pdf.addPage([595, 842]);
-        p2.drawText('Page 2 / 2 - Vector Diagram & Review Sheet', { x: 48, y: 780, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
-        p2.drawRectangle({ x: 48, y: 120, width: 499, height: 610, color: rgb(0.995, 0.996, 1), borderColor: rgb(0.84, 0.87, 0.92), borderWidth: 1 });
-        for (let gy = 160; gy < 730; gy += 32) {
+        p2.drawText('References', { x: 48, y: 782, size: 16, font: bold, color: rgb(0.1, 0.12, 0.16) });
+        const refLines = [
+          '[1] Vaswani, A., Shazeer, N., Parmar, N., Uszkoreit, J., Jones, L., Gomez, A. N.,',
+          '    Kaiser, L., & Polosukhin, I. (2017). Attention is all you need.',
+          '    Advances in Neural Information Processing Systems (NeurIPS), 30, 5998-6008.',
+          '',
+          '[2] Devlin, J., Chang, M. W., Lee, K., & Toutanova, K. (2019). BERT: Pre-training',
+          '    of deep bidirectional transformers for language understanding.',
+          '    Proceedings of NAACL-HLT 2019, 4171-4186. arXiv:1810.04805',
+          '',
+          '[3] Kaplan, J., McCandlish, S., Henighan, T., Brown, T. B., Chess, B., Child, R.,',
+          '    & Amodei, D. (2020). Scaling laws for neural language models.',
+          '    arXiv preprint arXiv:2001.08361. DOI: 10.48550/arXiv.2001.08361',
+        ];
+        let ry = 746;
+        for (let i = 0; i < refLines.length; i++) {
+          if (refLines[i]) {
+            p2.drawText(refLines[i], { x: 48, y: ry, size: 10.8, font, color: rgb(0.15, 0.16, 0.2) });
+          }
+          ry -= 19;
+        }
+
+        p2.drawRectangle({ x: 48, y: 120, width: 499, height: 360, color: rgb(0.995, 0.996, 1), borderColor: rgb(0.84, 0.87, 0.92), borderWidth: 1 });
+        for (let gy = 156; gy < 480; gy += 32) {
           p2.drawLine({ start: { x: 48, y: gy }, end: { x: 547, y: gy }, thickness: 0.4, color: rgb(0.9, 0.92, 0.96) });
         }
         return await pdf.save();
@@ -1476,34 +1741,456 @@
     doc.pages[0].annots.push(
       {
         id: uid('an'), isNative: false,
-        text: '1. Crisp SVG Vector Ink (GoodNotes-Style Thin Pen):',
-        comment: '4倍拡大しても上部UIは固定のまま、極細ペンがジャギーゼロで表示されます。',
+        text: 'self-attention mechanisms [1], eliminating recurrence entirely (Vaswani et al., 2017).',
+        comment: '文中の [1] や [2, 3]、(Vaswani et al., 2017) をワンタップすると著者名・論文タイトルが即座にポップアップします。',
         status: 'done',
-        replies: [{ id: uid('r'), text: 'iPad SafariでもPDF領域だけ滑らかにピンチズームできました！', ts: Date.now() - 3600000 }],
-        rects: [{ x: 0.08, y: 0.155, w: 0.52, h: 0.026 }],
+        replies: [{ id: uid('r'), text: '「参考文献へ移動」を押した後、下の「元の読む位置へ戻る」で1タップ復帰できます！', ts: Date.now() - 3600000 }],
+        rects: [{ x: 0.08, y: 0.185, w: 0.78, h: 0.036 }],
       },
       {
         id: uid('an'), isNative: false,
-        text: '2. Hold-to-Snap Shapes & Parallel Line Snapping:',
+        text: '2. Apple Pencil Vector Ink & Parallel Line Snapping:',
         comment: '斜めの基準線に対して±8.5°以内で平行スナップする動作を確認中です。',
         status: 'review',
         replies: [],
-        rects: [{ x: 0.08, y: 0.23, w: 0.60, h: 0.026 }],
+        rects: [{ x: 0.08, y: 0.312, w: 0.62, h: 0.024 }],
       }
     );
     if (doc.pages[1]) {
       doc.pages[1].annots.push({
         id: uid('an'), isNative: false,
-        text: 'Page 2 / 2 - Vector Diagram & Review Sheet',
-        comment: '2ページ目のグリッド上に図形スナップで図解を追記してください。',
+        text: 'References',
+        comment: '2ページ目の参考文献リストから自動抽出された書誌情報です。',
         status: 'open',
         replies: [],
-        rects: [{ x: 0.08, y: 0.055, w: 0.58, h: 0.032 }],
+        rects: [{ x: 0.08, y: 0.055, w: 0.22, h: 0.028 }],
       });
     }
     pushHistory(doc);
     syncDocPanes(doc.id);
     renderSidebar();
+  }
+
+  // ===== Google Scholar-Style Bibliography & Inline Citation Parser =====
+  function parseReferenceEntryText(raw, key, pageIdx, rect) {
+    const clean = raw.replace(/\s+/g, ' ').trim();
+    const withoutNum = clean.replace(/^\s*(?:\[\d+\]|\d+\.)\s*/, '');
+    const doiMatch = clean.match(/\b10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+\b/);
+    const arxivMatch = clean.match(/\barXiv:\s*(\d{4}\.\d{4,5}(?:v\d+)?)\b/i);
+    const yearMatch = withoutNum.match(/(?:\(|,\s*|\b)((?:19|20)\d{2}[a-z]?)(?:\)|\.|,|\b)/);
+    const year = yearMatch ? yearMatch[1] : '';
+
+    let authors = '', title = '', venue = '';
+    const ayMatch = withoutNum.match(/^(.+?)\s*\(((?:19|20)\d{2}[a-z]?)\)\.?\s*(.+)$/);
+    if (ayMatch) {
+      authors = ayMatch[1].trim().replace(/,$/, '');
+      const rest = ayMatch[3].trim();
+      const parts = rest.split(/\.\s+/);
+      title = (parts[0] || rest).trim();
+      venue = parts.slice(1).join('. ').trim();
+    } else {
+      const qMatch = withoutNum.match(/^(.+?),\s*["“](.+?)["”],?\s*(.*)$/);
+      if (qMatch) {
+        authors = qMatch[1].trim();
+        title = qMatch[2].trim();
+        venue = qMatch[3].trim();
+      } else {
+        const parts = withoutNum.split(/\.\s+/);
+        if (parts.length >= 3) {
+          authors = parts[0].trim();
+          title = parts[1].trim();
+          venue = parts.slice(2).join('. ').trim();
+        } else if (parts.length === 2) {
+          authors = parts[0].trim();
+          title = parts[1].trim();
+        } else {
+          title = withoutNum;
+        }
+      }
+    }
+
+    if (authors.length > 180) authors = `${authors.slice(0, 177)}...`;
+    if (!authors) authors = '著者情報 (原文参照)';
+    if (!title) title = withoutNum.slice(0, 120);
+
+    const firstSurnameMatch = authors.match(/^([A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+)/);
+    const firstSurname = firstSurnameMatch ? firstSurnameMatch[1].toLowerCase() : '';
+
+    return {
+      id: uid('ref'),
+      key: String(key),
+      authors,
+      year,
+      title,
+      venue,
+      rawText: clean,
+      pageIdx,
+      rect,
+      doi: doiMatch ? doiMatch[0] : '',
+      arxiv: arxivMatch ? arxivMatch[1] : '',
+      firstSurname,
+    };
+  }
+
+  function expandCitationNumbers(expr) {
+    const out = [];
+    const tokens = expr.split(/[,;]/);
+    for (let i = 0; i < tokens.length; i++) {
+      const tok = tokens[i].trim();
+      const range = tok.match(/^(\d+)\s*[-–—]\s*(\d+)$/);
+      if (range) {
+        const a = parseInt(range[1], 10), b = parseInt(range[2], 10);
+        if (Number.isFinite(a) && Number.isFinite(b) && b >= a && b - a <= 40) {
+          for (let n = a; n <= b; n++) out.push(String(n));
+        }
+      } else if (/^\d+$/.test(tok)) {
+        out.push(String(parseInt(tok, 10)));
+      }
+    }
+    return Array.from(new Set(out));
+  }
+
+  async function extractDocumentCitations(doc) {
+    const pageLines = [];
+    for (let pIdx = 0; pIdx < doc.pages.length; pIdx++) {
+      const pgMeta = doc.pages[pIdx];
+      let tc = null;
+      try {
+        const pdfPg = await doc.proxy.getPage(pgMeta.pageNumber);
+        tc = await pdfPg.getTextContent();
+      } catch (_) { continue; }
+
+      const items = [];
+      const rawItems = tc.items || [];
+      for (let i = 0; i < rawItems.length; i++) {
+        const it = rawItems[i];
+        if (!it.str || !it.str.trim()) continue;
+        const tr = it.transform || [1, 0, 0, 1, 0, 0];
+        const x = tr[4];
+        const h = Math.max(6, Math.abs(tr[3]) || Math.abs(tr[0]) || 10);
+        const yTop = pgMeta.baseHeight - tr[5] - h * 0.85;
+        const w = Math.max(2, it.width || (it.str.length * h * 0.48));
+        items.push({ str: it.str, x, yTop, w, h });
+      }
+
+      items.sort((a, b) => (Math.abs(a.yTop - b.yTop) > 4.5 ? a.yTop - b.yTop : a.x - b.x));
+      const lines = [];
+      for (let i = 0; i < items.length; i++) {
+        const it = items[i];
+        const prev = lines[lines.length - 1];
+        if (prev && Math.abs(prev.yTop - it.yTop) <= 4.5 && it.x >= prev.minX - 12) {
+          const gap = it.x - prev.maxX;
+          prev.text += (gap > it.h * 0.22 ? ' ' : '') + it.str;
+          prev.minX = Math.min(prev.minX, it.x);
+          prev.maxX = Math.max(prev.maxX, it.x + it.w);
+          prev.maxY = Math.max(prev.maxY, it.yTop + it.h);
+          prev.yTop = Math.min(prev.yTop, it.yTop);
+        } else {
+          lines.push({
+            pageIdx: pIdx,
+            text: it.str,
+            minX: it.x,
+            maxX: it.x + it.w,
+            yTop: it.yTop,
+            maxY: it.yTop + it.h,
+          });
+        }
+      }
+      pageLines.push(lines);
+    }
+
+    // Locate References / Bibliography section heading
+    let refStartPage = -1, refStartLine = -1;
+    const headingRe = /^(?:\d+(?:\.\d+)*\.?\s*)?(?:references|bibliography|literature\s+cited|works\s+cited|参考文献|引用文献)\s*$/i;
+    for (let p = pageLines.length - 1; p >= 0; p--) {
+      const lines = pageLines[p];
+      for (let l = 0; l < lines.length; l++) {
+        if (headingRe.test(lines[l].text.trim())) {
+          refStartPage = p;
+          refStartLine = l;
+          break;
+        }
+      }
+      if (refStartPage !== -1) break;
+    }
+
+    const refMap = new Map();
+    const authorYearList = [];
+    const entries = [];
+
+    const commitEntry = (buf) => {
+      if (!buf || !buf.text.trim()) return;
+      const rect = {
+        x: clamp(buf.minX / Math.max(1, doc.pages[buf.pageIdx].baseWidth), 0, 0.98),
+        y: clamp(buf.yTop / Math.max(1, doc.pages[buf.pageIdx].baseHeight), 0, 0.98),
+        w: clamp((buf.maxX - buf.minX) / Math.max(1, doc.pages[buf.pageIdx].baseWidth), 0.05, 1),
+        h: clamp((buf.maxY - buf.yTop) / Math.max(1, doc.pages[buf.pageIdx].baseHeight), 0.015, 0.5),
+      };
+      const entry = parseReferenceEntryText(buf.text, buf.key, buf.pageIdx, rect);
+      entries.push(entry);
+      if (buf.numKey) refMap.set(String(buf.numKey), entry);
+      if (entry.firstSurname && entry.year) {
+        authorYearList.push(entry);
+      }
+    };
+
+    const scanStartP = refStartPage !== -1 ? refStartPage : Math.max(0, pageLines.length - 2);
+    let curBuf = null;
+    for (let p = scanStartP; p < pageLines.length; p++) {
+      const lines = pageLines[p];
+      const startL = (p === refStartPage) ? refStartLine + 1 : 0;
+      for (let l = startL; l < lines.length; l++) {
+        const ln = lines[l];
+        const t = ln.text.trim();
+        if (!t || /^(?:page\s+\d+|\d+)$/i.test(t)) continue;
+
+        const numMatch = t.match(/^\[(\d{1,3})\]\s*(.*)$/) || (refStartPage !== -1 ? t.match(/^(\d{1,3})\.\s+([A-Z\u00C0-\u017F].*)$/) : null);
+        const ayStart = (refStartPage !== -1 && !numMatch)
+          ? t.match(/^([A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+,\s*[A-Z]\..*?\((?:19|20)\d{2}[a-z]?\).*)$/)
+          : null;
+
+        if (numMatch) {
+          commitEntry(curBuf);
+          const numKey = String(parseInt(numMatch[1], 10));
+          curBuf = {
+            key: `[${numKey}]`,
+            numKey,
+            pageIdx: p,
+            text: t,
+            minX: ln.minX,
+            maxX: ln.maxX,
+            yTop: ln.yTop,
+            maxY: ln.maxY,
+          };
+        } else if (ayStart) {
+          commitEntry(curBuf);
+          const sn = ayStart[1].match(/^([A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+)/);
+          const yr = ayStart[1].match(/\(((?:19|20)\d{2}[a-z]?)\)/);
+          const lbl = sn && yr ? `${sn[1]}, ${yr[1]}` : 'Ref';
+          curBuf = {
+            key: lbl,
+            numKey: null,
+            pageIdx: p,
+            text: t,
+            minX: ln.minX,
+            maxX: ln.maxX,
+            yTop: ln.yTop,
+            maxY: ln.maxY,
+          };
+        } else if (curBuf) {
+          if (curBuf.pageIdx === p && ln.yTop - curBuf.maxY > 24) {
+            commitEntry(curBuf);
+            curBuf = null;
+          } else {
+            curBuf.text += ' ' + t;
+            if (curBuf.pageIdx === p) {
+              curBuf.minX = Math.min(curBuf.minX, ln.minX);
+              curBuf.maxX = Math.max(curBuf.maxX, ln.maxX);
+              curBuf.maxY = Math.max(curBuf.maxY, ln.maxY);
+            }
+          }
+        }
+      }
+    }
+    commitEntry(curBuf);
+
+    doc.refEntries = entries;
+    doc.refMap = refMap;
+
+    // Detect inline citations on body pages
+    const endBodyP = refStartPage !== -1 ? refStartPage : pageLines.length;
+    for (let p = 0; p < endBodyP; p++) {
+      const pg = doc.pages[p];
+      pg.refLinks = [];
+      const lines = pageLines[p];
+      const pgW = Math.max(1, pg.baseWidth), pgH = Math.max(1, pg.baseHeight);
+
+      for (let l = 0; l < lines.length; l++) {
+        const ln = lines[l];
+        const text = ln.text;
+        const lineW = Math.max(1, ln.maxX - ln.minX);
+        const totalChars = Math.max(1, text.length);
+
+        // 1. Numbered bracket citations: [1], [2, 3], [1-4]
+        const bracketRe = /\[(\d{1,3}(?:\s*[-–—,]\s*\d{1,3})*)\]/g;
+        let m;
+        while ((m = bracketRe.exec(text)) !== null) {
+          const nums = expandCitationNumbers(m[1]);
+          const matchedRefs = nums.map((n) => refMap.get(n)).filter(Boolean);
+          if (!matchedRefs.length) continue;
+
+          const startRatio = m.index / totalChars;
+          const endRatio = (m.index + m[0].length) / totalChars;
+          pg.refLinks.push({
+            id: uid('rl'),
+            label: m[0],
+            refs: matchedRefs,
+            rect: {
+              x: clamp((ln.minX + lineW * startRatio) / pgW - 0.003, 0, 0.98),
+              y: clamp(ln.yTop / pgH - 0.002, 0, 0.98),
+              w: clamp((lineW * (endRatio - startRatio)) / pgW + 0.006, 0.015, 0.5),
+              h: clamp((ln.maxY - ln.yTop) / pgH + 0.004, 0.012, 0.1),
+            },
+          });
+        }
+
+        // 2. Author-Year inline citations: (Vaswani et al., 2017) or Vaswani et al. (2017)
+        if (authorYearList.length) {
+          const ayInlineRe = /\(([A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+(?:\s+et\s+al\.?|\s*&\s*[A-Z][A-Za-z'-]+)?,?\s*(?:19|20)\d{2}[a-z]?(?:;\s*[A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+(?:\s+et\s+al\.?|\s*&\s*[A-Z][A-Za-z'-]+)?,?\s*(?:19|20)\d{2}[a-z]?)*)\)|([A-Z\u00C0-\u017F][A-Za-z\u00C0-\u017F'-]+(?:\s+et\s+al\.?|\s+and\s+[A-Z][A-Za-z'-]+)?)\s*\(((?:19|20)\d{2}[a-z]?)\)/g;
+          while ((m = ayInlineRe.exec(text)) !== null) {
+            const snippet = m[0];
+            const matchedRefs = [];
+            for (let k = 0; k < authorYearList.length; k++) {
+              const cand = authorYearList[k];
+              if (snippet.toLowerCase().includes(cand.firstSurname) && snippet.includes(cand.year)) {
+                matchedRefs.push(cand);
+              }
+            }
+            if (!matchedRefs.length) continue;
+
+            const startRatio = m.index / totalChars;
+            const endRatio = (m.index + snippet.length) / totalChars;
+            pg.refLinks.push({
+              id: uid('rl'),
+              label: snippet,
+              refs: matchedRefs,
+              rect: {
+                x: clamp((ln.minX + lineW * startRatio) / pgW - 0.003, 0, 0.98),
+                y: clamp(ln.yTop / pgH - 0.002, 0, 0.98),
+                w: clamp((lineW * (endRatio - startRatio)) / pgW + 0.006, 0.02, 0.6),
+                h: clamp((ln.maxY - ln.yTop) / pgH + 0.004, 0.012, 0.1),
+              },
+            });
+          }
+        }
+      }
+    }
+  }
+
+  function renderPageRefLinks(pv) {
+    if (!pv.refLinkLayer) return;
+    pv.refLinkLayer.innerHTML = '';
+    const links = pv.page.refLinks || [];
+    for (let i = 0; i < links.length; i++) {
+      const lk = links[i];
+      const btn = document.createElement('div');
+      btn.className = 'ref-hotspot';
+      btn.title = `${lk.label}: ${lk.refs[0].authors} (${lk.refs[0].year || ''}) - ${lk.refs[0].title}`;
+      btn.style.left = `${lk.rect.x * 100}%`;
+      btn.style.top = `${lk.rect.y * 100}%`;
+      btn.style.width = `${lk.rect.w * 100}%`;
+      btn.style.height = `${lk.rect.h * 100}%`;
+
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'pen' && (prefs.tool === 'pen' || prefs.tool === 'highlighter' || prefs.tool === 'eraser')) {
+          if (pv.startPenDraw) pv.startPenDraw(e);
+          return;
+        }
+        e.stopPropagation();
+      });
+
+      btn.addEventListener('click', (e) => {
+        if (e.pointerType === 'pen' && prefs.tool !== 'select' && prefs.tool !== 'annot') return;
+        e.stopPropagation();
+        openRefPreview(pv, lk, e.clientX, e.clientY);
+      });
+      pv.refLinkLayer.appendChild(btn);
+    }
+
+    if (state.refJumpHighlight && state.refJumpHighlight.docId === pv.doc.id && state.refJumpHighlight.pageIdx === pv.page.pageIndex) {
+      const r = state.refJumpHighlight.rect;
+      const hl = document.createElement('div');
+      hl.className = 'ref-target-highlight';
+      hl.style.left = `${Math.max(0, r.x * 100 - 0.8)}%`;
+      hl.style.top = `${Math.max(0, r.y * 100 - 0.5)}%`;
+      hl.style.width = `${Math.min(100, r.w * 100 + 1.6)}%`;
+      hl.style.height = `${Math.min(100, r.h * 100 + 1.0)}%`;
+      pv.refLinkLayer.appendChild(hl);
+    }
+  }
+
+  function closeRefPreview() {
+    const pop = document.getElementById('ref-preview-popover');
+    if (pop) pop.classList.remove('open');
+    state.refPreview = null;
+  }
+
+  function renderRefPreviewCard() {
+    const pop = document.getElementById('ref-preview-popover');
+    if (!pop || !state.refPreview) return;
+    const { link, activeIdx } = state.refPreview;
+    const ref = link.refs[activeIdx] || link.refs[0];
+    if (!ref) return;
+
+    document.getElementById('rp-badge').textContent = `${ref.key}  (P.${ref.pageIdx + 1})`;
+    const tabsEl = document.getElementById('rp-tabs');
+    if (link.refs.length > 1) {
+      tabsEl.style.display = 'flex';
+      tabsEl.innerHTML = link.refs.map((r, idx) =>
+        `<button class="rp-tab${idx === activeIdx ? ' active' : ''}" data-rp-idx="${idx}">${esc(r.key)}</button>`
+      ).join('');
+    } else {
+      tabsEl.style.display = 'none';
+      tabsEl.innerHTML = '';
+    }
+
+    document.getElementById('rp-title').textContent = ref.title;
+    document.getElementById('rp-authors').textContent = `👤 著者: ${ref.authors}`;
+    const metaParts = [];
+    if (ref.year) metaParts.push(`📅 ${ref.year}`);
+    if (ref.venue) metaParts.push(`📖 ${ref.venue}`);
+    if (ref.doi) metaParts.push(`DOI: ${ref.doi}`);
+    else if (ref.arxiv) metaParts.push(`arXiv:${ref.arxiv}`);
+    document.getElementById('rp-meta').textContent = metaParts.join('  •  ') || `参考文献 P.${ref.pageIdx + 1}`;
+    document.getElementById('rp-raw').textContent = ref.rawText;
+    pop.classList.add('open');
+  }
+
+  function openRefPreview(pv, link, cx, cy) {
+    closeCommentPopover();
+    closeStrokePopover();
+    state.refPreview = { pv, link, activeIdx: 0 };
+    const pop = document.getElementById('ref-preview-popover');
+    if (!pop) return;
+    pop.style.left = `${clamp(cx - 178, 12, window.innerWidth - 368)}px`;
+    const preferTop = cy + 16;
+    pop.style.top = `${preferTop + 310 > window.innerHeight ? clamp(cy - 320, 96, window.innerHeight - 320) : clamp(preferTop, 96, window.innerHeight - 320)}px`;
+    renderRefPreviewCard();
+  }
+
+  function clearRefJumpHighlight() {
+    if (!state.refJumpHighlight) return;
+    const docId = state.refJumpHighlight.docId;
+    state.refJumpHighlight = null;
+    syncDocPanes(docId);
+  }
+
+  function jumpToReferenceEntry(pv, link, ref) {
+    const pane = pv.pane;
+    state.returnLocation = {
+      paneIdx: pane.index,
+      docId: pv.doc.id,
+      scrollTop: pane.vpEl.scrollTop,
+      scrollLeft: pane.vpEl.scrollLeft,
+      pageNumber: pv.page.pageNumber,
+    };
+    state.refJumpHighlight = {
+      docId: pv.doc.id,
+      pageIdx: ref.pageIdx,
+      rect: ref.rect,
+    };
+    closeRefPreview();
+    syncDocPanes(pv.doc.id, ref.pageIdx);
+
+    const targetPv = pane.pageViews[ref.pageIdx];
+    if (targetPv) {
+      const targetY = targetPv.wrap.offsetTop + Math.max(0, (ref.rect.y - 0.08) * targetPv.wrap.offsetHeight);
+      pane.vpEl.scrollTo({ top: targetY, behavior: 'smooth' });
+    }
+    const retBar = document.getElementById('ref-return-bar');
+    const retLbl = document.getElementById('ref-return-label');
+    if (retLbl) retLbl.textContent = `P.${state.returnLocation.pageNumber} の ${link.label} から移動`;
+    if (retBar) retBar.classList.add('open');
   }
 
   // ===== PDF Loader (Fresh Uint8Array Copy + CMap + Auto Fallback) =====
@@ -1598,11 +2285,13 @@
         pageIndex: i - 1, pageNumber: i, baseWidth: vp.width, baseHeight: vp.height,
         strokes: (savedPg && Array.isArray(savedPg.strokes)) ? savedPg.strokes.map(cloneStroke) : [],
         annots,
+        refLinks: [],
       });
       if (i % 6 === 0) await yieldMain(8);
     }
 
-    const doc = { id: docId, name: name || '無題.pdf', bytes: u8, proxy, pages, thumbs: new Map(), history: [], historyIdx: -1 };
+    const doc = { id: docId, name: name || '無題.pdf', bytes: u8, proxy, pages, thumbs: new Map(), history: [], historyIdx: -1, refEntries: [], refMap: new Map() };
+    await extractDocumentCitations(doc);
     pushHistory(doc);
     state.docs.push(doc);
     if (!existingId) safeIDB.put('pdfs', { id: doc.id, name: doc.name, bytes: new Uint8Array(doc.bytes.slice(0)) });
@@ -1614,7 +2303,14 @@
     }
     renderTabs();
     syncPaneSelectors();
+    updateRefCountBadge();
     return doc;
+  }
+
+  function updateRefCountBadge() {
+    const doc = activeDocObj();
+    const badge = document.getElementById('ref-count');
+    if (badge) badge.textContent = String(doc && doc.refEntries ? doc.refEntries.length : 0);
   }
 
   function closeDoc(docId) {
@@ -1807,6 +2503,7 @@
         if (pageIdx === null || pv.page.pageIndex === pageIdx) {
           renderInkSvg(pv);
           renderPageAnnots(pv);
+          renderPageRefLinks(pv);
         }
       }
     }
@@ -2056,24 +2753,26 @@
 
       const liveSvg = svgEl('svg', { class: 'live-svg', viewBox: `0 0 ${page.baseWidth} ${page.baseHeight}`, preserveAspectRatio: 'none' });
       const drawHit = document.createElement('div'); drawHit.className = 'draw-hit';
+      const refLinkLayer = document.createElement('div'); refLinkLayer.className = 'ref-link-layer';
       const annotLayer = document.createElement('div'); annotLayer.className = 'annot-layer';
 
-      wrap.append(pdfCanvas, hdCanvas, textLayer, inkSvg, liveSvg, drawHit, annotLayer);
+      wrap.append(pdfCanvas, hdCanvas, textLayer, inkSvg, liveSvg, drawHit, refLinkLayer, annotLayer);
       pane.stageEl.appendChild(wrap);
 
       const pv = {
         pane, doc, page, wrap, pdfCanvas, hdCanvas, textLayer,
-        inkSvg, svgHlLayer, svgPenLayer, liveSvg, drawHit, annotLayer,
+        inkSvg, svgHlLayer, svgPenLayer, liveSvg, drawHit, refLinkLayer, annotLayer,
         eraserRing: null,
         cssW, cssH, renderedKey: '', hdKey: '', textKey: '', renderTask: null, hdTask: null,
       };
       pane.pageViews.push(pv);
       renderInkSvg(pv);
       renderPageAnnots(pv);
+      renderPageRefLinks(pv);
       bindPageInteraction(pv);
     }
 
-    if (pane.index === state.activePane) { updateUndoUI(); renderSidebar(); }
+    if (pane.index === state.activePane) { updateUndoUI(); updateRefCountBadge(); renderSidebar(); }
     scheduleRender(pane, true);
   }
 
@@ -2272,7 +2971,11 @@
       setActivePane(pane.index);
       closeStrokePopover();
       closeCommentPopover();
-      if (e.target === vp || e.target === stage) clearFocusedAnnot();
+      closeRefPreview();
+      if (e.target === vp || e.target === stage) {
+        clearFocusedAnnot();
+        clearRefJumpHighlight();
+      }
     });
 
     vp.addEventListener('scroll', () => {
@@ -2490,6 +3193,7 @@
       setActivePane(pv.pane.index);
       closeStrokePopover();
       closeCommentPopover();
+      closeRefPreview();
       clearFocusedAnnot();
 
       if (prefs.tool === 'lasso' && state.activeLasso && state.activeLasso.pv === pv) {
@@ -3067,7 +3771,7 @@
   function setActivePane(i) {
     state.activePane = i;
     panes.forEach((p, idx) => p.el.classList.toggle('active-pane', idx === i));
-    renderTabs(); updateUndoUI(); renderSidebar();
+    renderTabs(); updateUndoUI(); updateRefCountBadge(); renderSidebar();
   }
 
   function renderTabs() {
@@ -3256,6 +3960,7 @@
   function syncToolbarUI() {
     document.body.classList.toggle('mode-select', prefs.tool === 'select');
     document.body.classList.toggle('mode-annot', prefs.tool === 'annot');
+    document.body.classList.toggle('hide-ref-links', !prefs.showRefLinks);
     document.querySelectorAll('.tool-btn').forEach((b) => b.classList.toggle('active', b.dataset.tool === prefs.tool));
     let matched = false;
     document.querySelectorAll('#color-strip .swatch').forEach((s) => {
@@ -3267,6 +3972,8 @@
     if (cw) { cw.classList.toggle('active', !matched); if (!matched) cw.style.background = prefs.color; }
     const jpBtn = document.getElementById('btn-jp');
     if (jpBtn) jpBtn.classList.toggle('active', prefs.jpFontFallbackMode);
+    const refBtn = document.getElementById('btn-ref-links');
+    if (refBtn) refBtn.classList.toggle('active', prefs.showRefLinks);
 
     const t = getThicknessTool(), list = prefs.presets[t], active = prefs.activeSlot[t];
     document.querySelectorAll('.preset-btn').forEach((b, i) => {
@@ -3466,6 +4173,79 @@
     document.getElementById('btn-undo').addEventListener('click', doUndo);
     document.getElementById('btn-redo').addEventListener('click', doRedo);
     document.getElementById('btn-split').addEventListener('click', toggleSplit);
+    document.getElementById('btn-ref-links').addEventListener('click', () => {
+      prefs.showRefLinks = !prefs.showRefLinks;
+      savePrefs();
+      syncToolbarUI();
+      if (!prefs.showRefLinks) closeRefPreview();
+      showToast(prefs.showRefLinks ? '引用リンク表示: ON' : '引用リンク表示: OFF');
+    });
+
+    // Inline Citation Preview Card Events
+    document.getElementById('rp-close').addEventListener('click', closeRefPreview);
+    document.getElementById('rp-tabs').addEventListener('click', (e) => {
+      const tab = e.target.closest('.rp-tab[data-rp-idx]');
+      if (!tab || !state.refPreview) return;
+      state.refPreview.activeIdx = Number(tab.dataset.rpIdx);
+      renderRefPreviewCard();
+    });
+    document.getElementById('rp-copy').addEventListener('click', () => {
+      if (!state.refPreview) return;
+      const ref = state.refPreview.link.refs[state.refPreview.activeIdx] || state.refPreview.link.refs[0];
+      if (ref) safeCopy(ref.rawText);
+    });
+    document.getElementById('rp-scholar').addEventListener('click', () => {
+      if (!state.refPreview) return;
+      const ref = state.refPreview.link.refs[state.refPreview.activeIdx] || state.refPreview.link.refs[0];
+      if (!ref) return;
+      const q = encodeURIComponent(`${ref.title} ${ref.authors.split(',')[0] || ''}`.trim());
+      window.open(`https://scholar.google.com/scholar?q=${q}`, '_blank', 'noopener,noreferrer');
+    });
+    document.getElementById('rp-jump').addEventListener('click', () => {
+      if (!state.refPreview) return;
+      const { pv, link, activeIdx } = state.refPreview;
+      const ref = link.refs[activeIdx] || link.refs[0];
+      if (ref) jumpToReferenceEntry(pv, link, ref);
+    });
+    document.getElementById('rp-to-annot').addEventListener('click', () => {
+      if (!state.refPreview) return;
+      const { pv, link, activeIdx } = state.refPreview;
+      const ref = link.refs[activeIdx] || link.refs[0];
+      if (!ref) return;
+      pv.page.annots.push({
+        id: uid('an'),
+        isNative: false,
+        text: `${link.label} ${ref.title}`,
+        comment: `著者: ${ref.authors}${ref.year ? ` (${ref.year})` : ''}${ref.venue ? ` / ${ref.venue}` : ''}`,
+        status: 'open',
+        replies: [],
+        rects: [{ ...link.rect }],
+      });
+      pushHistory(pv.doc);
+      syncDocPanes(pv.doc.id, pv.page.pageIndex);
+      renderSidebar();
+      closeRefPreview();
+      showToast('引用文献を注釈メモとして保存しました');
+    });
+
+    // Return to Reading Position Bar
+    document.getElementById('ref-return-btn').addEventListener('click', () => {
+      const ret = state.returnLocation;
+      if (!ret) return;
+      const pane = panes[ret.paneIdx] || panes[0];
+      if (pane && pane.docId === ret.docId) {
+        pane.vpEl.scrollTo({ top: ret.scrollTop, left: ret.scrollLeft, behavior: 'smooth' });
+      }
+      clearRefJumpHighlight();
+      document.getElementById('ref-return-bar').classList.remove('open');
+      state.returnLocation = null;
+    });
+    document.getElementById('ref-return-close').addEventListener('click', () => {
+      clearRefJumpHighlight();
+      document.getElementById('ref-return-bar').classList.remove('open');
+      state.returnLocation = null;
+    });
+
     document.getElementById('btn-jp').addEventListener('click', async () => {
       prefs.jpFontFallbackMode = !prefs.jpFontFallbackMode; savePrefs(); syncToolbarUI();
       showToast(prefs.jpFontFallbackMode ? '日本語システムフォント強制: ON' : '日本語システムフォント強制: OFF');
@@ -3477,7 +4257,7 @@
 
     document.querySelectorAll('.tool-btn').forEach((b) => {
       b.addEventListener('click', () => {
-        clearLasso(); closeStrokePopover(); closeCommentPopover(); hideSnapPill(); hideAllEraserRings();
+        clearLasso(); closeStrokePopover(); closeCommentPopover(); closeRefPreview(); hideSnapPill(); hideAllEraserRings();
         prefs.tool = b.dataset.tool; savePrefs(); syncToolbarUI();
         if (prefs.tool !== 'select') hideTextBar();
       });
@@ -3566,6 +4346,7 @@
       if (!t || !t.closest) return;
       if (document.getElementById('stroke-popover').classList.contains('open') && !t.closest('#stroke-popover') && !t.closest('.preset-btn')) closeStrokePopover();
       if (document.getElementById('comment-popover').classList.contains('open') && !t.closest('#comment-popover') && !t.closest('#text-selection-bar') && !t.closest('.annot-pin')) closeCommentPopover();
+      if (document.getElementById('ref-preview-popover').classList.contains('open') && !t.closest('#ref-preview-popover') && !t.closest('.ref-hotspot')) closeRefPreview();
     };
     window.addEventListener('touchstart', dismissOutside, { capture: true, passive: true });
     window.addEventListener('pointerdown', dismissOutside, { capture: true, passive: true });
