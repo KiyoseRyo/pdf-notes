@@ -663,7 +663,7 @@
     .pdf-canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; pointer-events: none; }
     .pdf-hd-canvas { position: absolute; z-index: 2; pointer-events: none; display: none; }
 
-    .text-layer { position: absolute; inset: 0; overflow: hidden; line-height: 1; pointer-events: none; z-index: 10; }
+    .text-layer { position: absolute; top: 0; left: 0; overflow: hidden; line-height: 1; pointer-events: none; z-index: 10; transform-origin: 0 0; }
     .text-layer span { color: transparent !important; position: absolute; white-space: pre; transform-origin: 0 0; }
     .text-layer ::selection { background: rgba(0, 122, 255, 0.32); color: transparent; }
     body.mode-select .text-layer {
@@ -1646,13 +1646,13 @@
     const doc = activeDocObj();
     if (!doc || doc.historyIdx <= 0) return showToast('これ以上戻せません');
     restoreHistory(doc, doc.historyIdx - 1);
-    showToast('取り消しました');
+    showToast('↩ 取り消しました');
   }
   function doRedo() {
     const doc = activeDocObj();
     if (!doc || doc.historyIdx >= doc.history.length - 1) return showToast('やり直す操作がありません');
     restoreHistory(doc, doc.historyIdx + 1);
-    showToast('やり直しました');
+    showToast('↪ やり直しました');
   }
   function updateUndoUI() {
     const doc = activeDocObj();
@@ -2779,7 +2779,7 @@
   function scheduleRender(pane, now = false) {
     clearTimeout(pane.renderTimer);
     const run = () => { pane.renderGen++; runRenderQueue(pane, pane.renderGen); };
-    if (now) run(); else pane.renderTimer = setTimeout(run, 80);
+    if (now) run(); else pane.renderTimer = setTimeout(run, 150);
   }
 
   async function runRenderQueue(pane, gen) {
@@ -2838,7 +2838,10 @@
       const r = MAX_BASE_DIM / Math.max(w, h); w = Math.floor(w * r); h = Math.floor(h * r);
     }
     const key = `${w}x${h}`;
-    if (pv.renderedKey === key) { if (pv.textKey !== `${pv.cssW}x${pv.cssH}`) await renderTextLayer(pv); return; }
+    if (pv.renderedKey === key) {
+      if (pv.textKey !== `${pv.page.baseWidth}x${pv.page.baseHeight}`) await renderTextLayer(pv);
+      return;
+    }
     if (pv.renderTask) { try { pv.renderTask.cancel(); } catch (_) {} pv.renderTask = null; }
 
     try {
@@ -2903,13 +2906,22 @@
     } catch (_) { pv.hdTask = null; }
   }
 
+  function syncTextLayerScale(pv) {
+    if (!pv.textLayer) return;
+    const sc = pv.cssW / Math.max(1, pv.page.baseWidth);
+    pv.textLayer.style.width = `${pv.page.baseWidth}px`;
+    pv.textLayer.style.height = `${pv.page.baseHeight}px`;
+    pv.textLayer.style.transform = `scale(${sc.toFixed(5)})`;
+  }
+
   async function renderTextLayer(pv, cachedPage = null) {
-    const k = `${pv.cssW}x${pv.cssH}`;
+    syncTextLayerScale(pv);
+    const k = `${pv.page.baseWidth}x${pv.page.baseHeight}`;
     if (pv.textKey === k && pv.textLayer.childElementCount > 0) return;
     try {
       const pg = cachedPage || await pv.doc.proxy.getPage(pv.page.pageNumber);
       const tc = await pg.getTextContent();
-      const vp = pg.getViewport({ scale: pv.cssW / pv.page.baseWidth });
+      const vp = pg.getViewport({ scale: 1 });
       pv.textLayer.innerHTML = '';
       if (window.pdfjsLib && typeof window.pdfjsLib.renderTextLayer === 'function') {
         await window.pdfjsLib.renderTextLayer({ textContentSource: tc, container: pv.textLayer, viewport: vp, textDivs: [] }).promise;
@@ -2918,44 +2930,55 @@
     } catch (_) {}
   }
 
-  // ===== Zoom Engine (PDF-Only) =====
-  function findAnchor(pane, cx, cy) {
+  // ===== Zoom Engine (PDF-Only, Zero Drift & Stale HD Invalidation) =====
+  function invalidatePaneHdTiles(pane) {
     for (let i = 0; i < pane.pageViews.length; i++) {
-      const pv = pane.pageViews[i], r = pv.wrap.getBoundingClientRect();
-      if (cy >= r.top && cy <= r.bottom) {
-        return { pv, rx: (cx - r.left) / Math.max(1, r.width), ry: (cy - r.top) / Math.max(1, r.height) };
+      const pv = pane.pageViews[i];
+      if (pv.hdTask) { try { pv.hdTask.cancel(); } catch (_) {} pv.hdTask = null; }
+      if (pv.hdCanvas) {
+        pv.hdCanvas.style.display = 'none';
+        pv.hdCanvas.width = 0;
+        pv.hdCanvas.height = 0;
       }
+      pv.hdKey = '';
     }
-    return null;
   }
 
-  function applyZoom(pane, newZoom, anchor = null, screenPt = null) {
+  function applyZoom(pane, newZoom, focalData = null) {
     if (!pane.docId) return;
     clearLasso();
-    const vp = pane.vpEl, vpR = vp.getBoundingClientRect();
-    if (!anchor) {
-      const cx = vpR.left + vpR.width * 0.5, cy = vpR.top + vpR.height * 0.5;
-      anchor = findAnchor(pane, cx, cy); screenPt = { x: cx, y: cy };
-    }
-    pane.zoom = Number(clamp(newZoom, MIN_ZOOM, MAX_ZOOM).toFixed(4));
+    pane.renderGen++;
+    invalidatePaneHdTiles(pane);
+
+    const vp = pane.vpEl;
+    const vpR = vp.getBoundingClientRect();
+    const oldZoom = pane.zoom || 1.0;
+    const targetZoom = Number(clamp(newZoom, MIN_ZOOM, MAX_ZOOM).toFixed(4));
+
+    const cx = focalData ? focalData.cx : vpR.width * 0.5;
+    const cy = focalData ? focalData.cy : vpR.height * 0.5;
+    const stageX = focalData ? focalData.stageX : (vp.scrollLeft + cx);
+    const stageY = focalData ? focalData.stageY : (vp.scrollTop + cy);
+
+    pane.zoom = targetZoom;
     for (let i = 0; i < pane.pageViews.length; i++) {
       const pv = pane.pageViews[i];
       pv.cssW = Math.round(pane.fitWidth * pane.zoom);
       pv.cssH = Math.round(pv.cssW * (pv.page.baseHeight / pv.page.baseWidth));
-      pv.wrap.style.width = `${pv.cssW}px`; pv.wrap.style.height = `${pv.cssH}px`;
-      pv.textKey = '';
-      pv.hdKey = '';
+      pv.wrap.style.width = `${pv.cssW}px`;
+      pv.wrap.style.height = `${pv.cssH}px`;
+      syncTextLayerScale(pv);
     }
-    if (anchor && screenPt) {
-      void vp.offsetWidth;
-      const nr = anchor.pv.wrap.getBoundingClientRect();
-      vp.scrollLeft += (nr.left + anchor.rx * nr.width) - screenPt.x;
-      vp.scrollTop += (nr.top + anchor.ry * nr.height) - screenPt.y;
-    }
+
+    void vp.offsetWidth;
+    const ratio = targetZoom / Math.max(0.01, oldZoom);
+    vp.scrollLeft = Math.max(0, stageX * ratio - cx);
+    vp.scrollTop = Math.max(0, stageY * ratio - cy);
+
     scheduleRender(pane, false);
   }
 
-  // ===== Viewport Stylus Palm Rejection, Finger Scroll & PDF-Only Pinch Zoom =====
+  // ===== Viewport Stylus Palm Rejection, Finger Scroll, Pinch Zoom & 2-Finger Tap Undo =====
   function hasStylusTouch(touches) {
     for (let i = 0; i < touches.length; i++) {
       if (touches[i].touchType === 'stylus') return true;
@@ -2966,6 +2989,7 @@
   function bindViewport(pane) {
     const vp = pane.vpEl, stage = pane.stageEl;
     let pinch = null;
+    let tapGesture = null;
 
     vp.addEventListener('pointerdown', (e) => {
       setActivePane(pane.index);
@@ -2986,33 +3010,88 @@
       if (!e.ctrlKey && !e.metaKey) return;
       e.preventDefault();
       e.stopPropagation();
-      applyZoom(pane, pane.zoom * (e.deltaY < 0 ? 1.08 : 0.92), findAnchor(pane, e.clientX, e.clientY), { x: e.clientX, y: e.clientY });
+      const vpR = vp.getBoundingClientRect();
+      const cx = e.clientX - vpR.left;
+      const cy = e.clientY - vpR.top;
+      const nextZoom = pane.zoom * (e.deltaY < 0 ? 1.08 : 0.92);
+      applyZoom(pane, nextZoom, {
+        cx,
+        cy,
+        stageX: vp.scrollLeft + cx,
+        stageY: vp.scrollTop + cy,
+      });
     }, { passive: false });
 
     vp.addEventListener('touchstart', (e) => {
       if (hasStylusTouch(e.touches) && prefs.tool !== 'select' && prefs.tool !== 'annot') {
+        tapGesture = null;
         e.preventDefault();
         return;
       }
+
+      // 2-finger / 3-finger tap recognizer for Undo / Redo
+      if (!hasStylusTouch(e.touches)) {
+        if (e.touches.length === 1 && !tapGesture) {
+          tapGesture = {
+            startTime: performance.now(),
+            maxFingers: 1,
+            cancelled: false,
+            startPts: new Map([[e.touches[0].identifier, { x: e.touches[0].clientX, y: e.touches[0].clientY }]]),
+            startDist: 0,
+          };
+        } else if ((e.touches.length === 2 || e.touches.length === 3)) {
+          const now = performance.now();
+          if (!tapGesture || now - tapGesture.startTime > 180) {
+            tapGesture = {
+              startTime: now,
+              maxFingers: e.touches.length,
+              cancelled: false,
+              startPts: new Map(),
+              startDist: 0,
+            };
+          } else {
+            tapGesture.maxFingers = Math.max(tapGesture.maxFingers, e.touches.length);
+          }
+          for (let i = 0; i < e.touches.length; i++) {
+            const t = e.touches[i];
+            if (!tapGesture.startPts.has(t.identifier)) {
+              tapGesture.startPts.set(t.identifier, { x: t.clientX, y: t.clientY });
+            }
+          }
+          if (e.touches.length === 2) {
+            tapGesture.startDist = Math.hypot(
+              e.touches[1].clientX - e.touches[0].clientX,
+              e.touches[1].clientY - e.touches[0].clientY
+            );
+          } else if (e.touches.length > 3) {
+            tapGesture.cancelled = true;
+          }
+        } else if (e.touches.length > 3 && tapGesture) {
+          tapGesture.cancelled = true;
+        }
+      }
+
       if (e.touches.length === 2 && !hasStylusTouch(e.touches) && pane.docId) {
         e.preventDefault();
         if (state.cancelStylusFn) { try { state.cancelStylusFn(); } catch (_) {} }
+        invalidatePaneHdTiles(pane);
         const t0 = e.touches[0], t1 = e.touches[1];
         const vpR = vp.getBoundingClientRect();
-        const midClientX = (t0.clientX + t1.clientX) * 0.5;
-        const midClientY = (t0.clientY + t1.clientY) * 0.5;
-        const startMidX = midClientX - vpR.left;
-        const startMidY = midClientY - vpR.top;
+        const cx0 = (t0.clientX + t1.clientX) * 0.5 - vpR.left;
+        const cy0 = (t0.clientY + t1.clientY) * 0.5 - vpR.top;
+        const scrollLeft0 = vp.scrollLeft;
+        const scrollTop0 = vp.scrollTop;
         pinch = {
           startDist: Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY)),
           startScale: pane.zoom,
           targetScale: pane.zoom,
-          startScrollLeft: vp.scrollLeft,
-          startScrollTop: vp.scrollTop,
-          anchorX: vp.scrollLeft + startMidX,
-          anchorY: vp.scrollTop + startMidY,
-          pageAnchor: findAnchor(pane, midClientX, midClientY),
-          lastMidClient: { x: midClientX, y: midClientY },
+          scrollLeft0,
+          scrollTop0,
+          stageX: scrollLeft0 + cx0,
+          stageY: scrollTop0 + cy0,
+          lastCx: cx0,
+          lastCy: cy0,
+          moved: false,
         };
         stage.style.willChange = 'transform';
         stage.style.transformOrigin = '0 0';
@@ -3024,36 +3103,92 @@
         e.preventDefault();
         return;
       }
+
+      // Cancel tap gesture if fingers move or pinch distance changes > 14px
+      if (tapGesture && !tapGesture.cancelled) {
+        for (let i = 0; i < e.touches.length; i++) {
+          const t = e.touches[i];
+          const sp = tapGesture.startPts.get(t.identifier);
+          if (sp && Math.hypot(t.clientX - sp.x, t.clientY - sp.y) > 14) {
+            tapGesture.cancelled = true;
+            break;
+          }
+        }
+        if (!tapGesture.cancelled && e.touches.length === 2 && tapGesture.startDist > 0) {
+          const d = Math.hypot(
+            e.touches[1].clientX - e.touches[0].clientX,
+            e.touches[1].clientY - e.touches[0].clientY
+          );
+          if (Math.abs(d - tapGesture.startDist) > 14) {
+            tapGesture.cancelled = true;
+          }
+        }
+      }
+
       if (pinch && e.touches.length === 2) {
         e.preventDefault();
         const t0 = e.touches[0], t1 = e.touches[1];
         const vpR = vp.getBoundingClientRect();
         const curDist = Math.max(10, Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY));
-        const midClientX = (t0.clientX + t1.clientX) * 0.5;
-        const midClientY = (t0.clientY + t1.clientY) * 0.5;
-        const curMidX = midClientX - vpR.left;
-        const curMidY = midClientY - vpR.top;
+        const curCx = (t0.clientX + t1.clientX) * 0.5 - vpR.left;
+        const curCy = (t0.clientY + t1.clientY) * 0.5 - vpR.top;
 
+        if (Math.abs(curDist - pinch.startDist) > 6 || Math.hypot(curCx - pinch.lastCx, curCy - pinch.lastCy) > 6) {
+          pinch.moved = true;
+        }
         pinch.targetScale = clamp(pinch.startScale * (curDist / pinch.startDist), MIN_ZOOM, MAX_ZOOM);
-        pinch.lastMidClient = { x: midClientX, y: midClientY };
+        pinch.lastCx = curCx;
+        pinch.lastCy = curCy;
+
         const relScale = pinch.targetScale / pinch.startScale;
-        const tx = pinch.startScrollLeft + curMidX - pinch.anchorX * relScale;
-        const ty = pinch.startScrollTop + curMidY - pinch.anchorY * relScale;
+        const tx = curCx + pinch.scrollLeft0 - pinch.stageX * relScale;
+        const ty = curCy + pinch.scrollTop0 - pinch.stageY * relScale;
         stage.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0) scale(${relScale.toFixed(4)})`;
       }
     }, { passive: false });
 
-    const endPinch = (e) => {
-      if (!pinch) return;
-      if (e.touches && e.touches.length >= 2) return;
-      const committed = pinch;
-      pinch = null;
-      stage.style.transform = '';
-      stage.style.willChange = '';
-      applyZoom(pane, committed.targetScale, committed.pageAnchor, committed.lastMidClient);
+    const endTouch = (e) => {
+      if (pinch && (!e.touches || e.touches.length < 2)) {
+        const committed = pinch;
+        pinch = null;
+        stage.style.transform = '';
+        stage.style.willChange = '';
+        if (committed.moved && Math.abs(committed.targetScale - committed.startScale) > 0.005) {
+          applyZoom(pane, committed.targetScale, {
+            cx: committed.lastCx,
+            cy: committed.lastCy,
+            stageX: committed.stageX,
+            stageY: committed.stageY,
+          });
+        } else {
+          scheduleRender(pane, false);
+        }
+      }
+
+      // Commit 2-finger Undo / 3-finger Redo when all fingers lift within 320ms
+      if (tapGesture && e.touches && e.touches.length === 0) {
+        const g = tapGesture;
+        tapGesture = null;
+        if (!g.cancelled && performance.now() - g.startTime <= 320) {
+          setActivePane(pane.index);
+          if (g.maxFingers === 2) {
+            doUndo();
+          } else if (g.maxFingers === 3) {
+            doRedo();
+          }
+        }
+      }
     };
-    vp.addEventListener('touchend', endPinch, { passive: false });
-    vp.addEventListener('touchcancel', endPinch, { passive: false });
+    vp.addEventListener('touchend', endTouch, { passive: false });
+    vp.addEventListener('touchcancel', () => {
+      tapGesture = null;
+      if (pinch) {
+        pinch = null;
+        stage.style.transform = '';
+        stage.style.willChange = '';
+        scheduleRender(pane, false);
+      }
+    }, { passive: false });
   }
 
   // ===== Red Circle Eraser Indicator Helper =====
